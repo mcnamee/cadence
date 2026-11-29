@@ -21,4 +21,5 @@ Priority: P1 = next, P2 = soon, P3 = later.
 - P3 Apple Health / workout export
 - P3 Body measurements & progress photos (local only)
 - P3 Manual light/dark theme toggle
+- P3 Optional mobility sessions on rest days
 - P3 Equipment profiles (e.g. travel mode: bodyweight only)
