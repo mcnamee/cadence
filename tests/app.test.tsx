@@ -1,0 +1,515 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../src/App';
+import { ACTIVE_KEY, STORAGE_KEY, buildBackup, defaultData, type AppData } from '../src/state/storage';
+import { exLog, log, rated, topAnchor } from './helpers';
+
+// Sunday 29 Nov 2026, 9am local. Only Date is faked so timers and user-event still run in real time.
+const NOW = new Date('2026-11-29T09:00:00');
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
+});
+afterEach(() => vi.useRealTimers());
+
+const stored = (): AppData => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+const seed = (over: Partial<AppData> = {}) => localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...defaultData(), ...over }));
+const user = () => userEvent.setup();
+const tab = (name: string) => screen.getByRole('tab', { name });
+
+/** Tap through a whole workout (works for any session made of reps sets / skippable steps). */
+async function completeWorkout(u: ReturnType<typeof userEvent.setup>) {
+  await u.click(screen.getByRole('button', { name: 'Start' }));
+  await u.click(await screen.findByRole('button', { name: 'Start now' }));
+  for (let i = 0; i < 80; i++) {
+    if (screen.queryByText('How did that feel?')) return;
+    const doneSet = screen.queryByRole('button', { name: 'Done set' });
+    const skipRest = screen.queryByRole('button', { name: 'Skip rest' });
+    const skip = screen.queryByRole('button', { name: 'Skip' });
+    const timed = screen.queryByRole('button', { name: /^Start \d+ s/ });
+    if (doneSet) await u.click(doneSet);
+    else if (skipRest) await u.click(skipRest);
+    else if (timed) { await u.click(timed); await u.click(await screen.findByRole('button', { name: 'Done early' }, { timeout: 5000 })); }
+    else if (skip) await u.click(skip);
+    else await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+  }
+  throw new Error('workout did not finish');
+}
+
+describe('first run', () => {
+  it('shows Today with defaults applied immediately and a one-tap Start', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Today', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('SUNDAY 29 NOVEMBER')).toBeInTheDocument();
+    expect(screen.getByText(/10-minute sessions, every day, 10 kg dumbbells/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Press & Row' })).toBeInTheDocument();
+    expect(screen.getByText('10 min · 3 exercises')).toBeInTheDocument();
+    expect(screen.getByText('10 kg dumbbells')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+    expect(screen.getByText('Before you start')).toBeInTheDocument(); // safety card, shown once
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull(); // nothing written until the user changes something
+  });
+  it('welcome card can be dismissed and stays dismissed', async () => {
+    const u = user();
+    const { unmount } = render(<App />);
+    await u.click(screen.getAllByRole('button', { name: 'Dismiss' })[0]);
+    expect(screen.queryByText('Welcome to Cadence')).not.toBeInTheDocument();
+    unmount();
+    render(<App />);
+    expect(screen.queryByText('Welcome to Cadence')).not.toBeInTheDocument();
+  });
+});
+
+describe('tabs', () => {
+  it('renders every tab', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(tab('Program'));
+    expect(screen.getByRole('heading', { name: 'Program', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText(/Foundation · Week 1 of 4/)).toBeInTheDocument();
+    expect(screen.getByText('How weights go up')).toBeInTheDocument();
+    await u.click(tab('Progress'));
+    expect(screen.getByRole('heading', { name: 'Progress', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Your progress lives here')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Dumbbell weight: you 10 kg, recommended 10 kg this week; 12.5 kg expected around week 3/ })).toBeInTheDocument();
+    expect(screen.getByText('Your line starts after your first session.')).toBeInTheDocument();
+    await u.click(tab('Settings'));
+    expect(screen.getByRole('heading', { name: 'Settings', level: 1 })).toBeInTheDocument();
+    await u.click(tab('Today'));
+    expect(screen.getByRole('heading', { name: 'Today', level: 1 })).toBeInTheDocument();
+  });
+  it('Program lists the week and opens a day sheet with exercises', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(tab('Program'));
+    const row = screen.getByRole('button', { name: /Sunday, .*today/ });
+    await u.click(row);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: /Dumbbell Floor Press/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  });
+});
+
+describe('settings', () => {
+  it('start with the documented defaults', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(tab('Settings'));
+    expect(screen.getByRole('radio', { name: '10 min' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '7' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Timer sounds' })).toBeChecked();
+    for (const g of ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core']) expect(screen.getByRole('switch', { name: g })).toBeChecked();
+    expect(screen.getByRole('group', { name: 'Starting weight, 10 kg' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Current weight, 10 kg' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '2.5 kg' })).toBeChecked();
+    expect(screen.getByRole('group', { name: 'Max weight, 24 kg' })).toBeInTheDocument();
+    expect(screen.getByText(/Last backup: never/)).toBeInTheDocument();
+    expect(screen.getByText(/isn't medical advice/)).toBeInTheDocument();
+  });
+
+  it('changes save instantly, persist across a relaunch and update Today', async () => {
+    const u = user();
+    const first = render(<App />);
+    await u.click(tab('Settings'));
+    await u.click(screen.getByRole('radio', { name: '5 min' }));
+    await u.click(screen.getByRole('radio', { name: '4' }));
+    await u.click(screen.getByRole('switch', { name: 'Timer sounds' }));
+    await u.click(screen.getByRole('switch', { name: 'Chest' }));
+    await u.click(screen.getByRole('button', { name: 'Increase current weight' }));
+    await u.click(screen.getByRole('radio', { name: '5 kg' }));
+    await u.click(screen.getByRole('button', { name: 'Decrease max weight' }));
+    expect(stored().settings).toMatchObject({
+      sessionLengthMin: 5, daysPerWeek: 4, timerSounds: false, focusAreas: ['back', 'shoulders', 'arms', 'legs', 'core'], currentWeightKg: 12.5, incrementKg: 5, maxWeightKg: 19,
+    });
+    first.unmount();
+
+    render(<App />); // relaunch
+    // Sunday isn't a training day on a 4-day plan, and the optional session follows the 5-min length
+    expect(screen.getByRole('heading', { name: 'Rest day' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Optional: 5-min mobility' })).toBeInTheDocument();
+    await u.click(tab('Settings'));
+    expect(screen.getByRole('radio', { name: '5 min' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '4' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Timer sounds' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Chest' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: '5 kg' })).toBeChecked();
+  });
+
+  it('starting weight drags current weight along when there is no history', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(tab('Settings'));
+    await u.click(screen.getByRole('button', { name: 'Increase starting weight' }));
+    expect(screen.getByRole('group', { name: 'Starting weight, 12.5 kg' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Current weight, 12.5 kg' })).toBeInTheDocument();
+  });
+
+  it('the last remaining focus area cannot be turned off', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(tab('Settings'));
+    for (const g of ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs']) await u.click(screen.getByRole('switch', { name: g }));
+    expect(screen.getByRole('switch', { name: 'Core' })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: 'Core' })).toBeChecked();
+    expect(screen.getByText('Keep at least one area on.')).toBeInTheDocument();
+    expect(stored().settings.focusAreas).toEqual(['core']);
+  });
+
+  it('steppers step by the increment and respect limits', async () => {
+    const u = user();
+    seed({ settings: { ...defaultData().settings, startWeightKg: 1, currentWeightKg: 1, incrementKg: 1 } });
+    render(<App />);
+    await u.click(tab('Settings'));
+    expect(screen.getByRole('button', { name: 'Decrease current weight' })).toBeDisabled();
+    await u.click(screen.getByRole('button', { name: 'Increase current weight' }));
+    expect(screen.getByRole('group', { name: 'Current weight, 2 kg' })).toBeInTheDocument();
+  });
+
+  it('shows About & safety', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(tab('Settings'));
+    await u.click(screen.getByRole('button', { name: /About & safety/ }));
+    const d = await screen.findByRole('dialog');
+    expect(within(d).getByText(/See a doctor before starting/)).toBeInTheDocument();
+    expect(within(d).getByText(/Never hold your breath/)).toBeInTheDocument();
+  });
+});
+
+describe('workout flow', () => {
+  it('a workout can be completed and logged', async () => {
+    const u = user();
+    render(<App />);
+    await completeWorkout(u);
+    expect(screen.getByText('Session done')).toBeInTheDocument();
+    await u.click(screen.getByRole('radio', { name: 'Just right' }));
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Done for today')).toBeInTheDocument();
+    const d = stored();
+    expect(d.sessions).toHaveLength(1);
+    expect(d.sessions[0]).toMatchObject({ templateId: 'upper_a', completed: true, rating: 'just_right', unitsDone: 9, unitsTotal: 9, weightKg: 10, date: '2026-11-29' });
+    expect(d.sessions[0].exercises).toHaveLength(3);
+    expect(d.sessions[0].exercises[0].sets).toEqual([{ reps: 15 }, { reps: 15 }, { reps: 15 }]);
+    expect(localStorage.getItem(ACTIVE_KEY)).toBeNull();
+    // tomorrow shows next, welcome is gone, progress reflects it
+    expect(screen.queryByText('Welcome to Cadence')).not.toBeInTheDocument();
+    expect(screen.getByText('Tomorrow')).toBeInTheDocument();
+    await u.click(tab('Progress'));
+    expect(screen.queryByText('Your progress lives here')).not.toBeInTheDocument();
+    expect(screen.getByText('day streak')).toBeInTheDocument();
+    expect(screen.getByText('1 of 7 sessions')).toBeInTheDocument();
+  });
+
+  it('logs the reps edited during rest', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Start now' }));
+    while (!screen.queryByRole('button', { name: 'Done set' })) await u.click(await screen.findByRole('button', { name: 'Skip' }));
+    expect(screen.getByText('Exercise 1 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Set 1 of 3')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Done set' }));
+    await u.click(await screen.findByRole('button', { name: 'Fewer reps' }));
+    await u.click(screen.getByRole('button', { name: 'Fewer reps' }));
+    expect(screen.getByText('Reps you did')).toBeInTheDocument();
+    expect(screen.getByText(/Next: Dumbbell Bent-over Row · Set 1 of 3 · 10 kg/)).toBeInTheDocument();
+    // abandon via End workout with one set logged -> completion in "ended early" mode
+    await u.click(screen.getByRole('button', { name: 'Pause workout' }));
+    await u.click(screen.getByRole('button', { name: 'End workout' }));
+    await u.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'End' }));
+    expect(await screen.findByText('Session logged')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Skip feedback' }));
+    expect(await screen.findByText('Session logged')).toBeInTheDocument(); // Today hero, partial
+    expect(stored().sessions[0]).toMatchObject({ completed: false, unitsDone: 1, rating: null });
+    expect(stored().sessions[0].exercises[0].sets).toEqual([{ reps: 13 }]);
+  });
+
+  it('ending a workout with nothing logged discards it', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Pause workout' }));
+    expect(screen.getByText('Paused')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'End workout' }));
+    expect(screen.getByText('End workout?')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'End' }));
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeInTheDocument();
+    expect(stored()?.sessions ?? []).toHaveLength(0);
+    expect(localStorage.getItem(ACTIVE_KEY)).toBeNull();
+  });
+
+  it('can be resumed after the app is killed mid-session (same day)', async () => {
+    const u = user();
+    const first = render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Start now' }));
+    await screen.findByRole('button', { name: 'Skip' });
+    first.unmount();
+    render(<App />);
+    expect(screen.getByText('In progress')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(await screen.findByRole('button', { name: 'Pause workout' })).toBeInTheDocument();
+  });
+
+  it('turns an interrupted session from an earlier day into a partial log', async () => {
+    const u = user();
+    const first = render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Start now' }));
+    while (!screen.queryByRole('button', { name: 'Done set' })) await u.click(await screen.findByRole('button', { name: 'Skip' }));
+    for (let i = 0; i < 5; i++) {
+      await u.click(screen.getByRole('button', { name: 'Done set' }));
+      await u.click(await screen.findByRole('button', { name: 'Skip rest' }));
+    }
+    first.unmount();
+    vi.setSystemTime(new Date('2026-11-30T09:00:00'));
+    render(<App />);
+    await waitFor(() => expect(stored().sessions).toHaveLength(1));
+    expect(stored().sessions[0]).toMatchObject({ completed: false, unitsDone: 5, date: '2026-11-29' });
+    expect(screen.queryByText('In progress')).not.toBeInTheDocument();
+  });
+
+  it('lets today only use a lighter weight, logs it, and keeps it out of progression', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'See exercises ›' }));
+    const sheet = await screen.findByRole('dialog');
+    await u.click(within(sheet).getByRole('button', { name: 'Decrease today\'s weight' }));
+    expect(within(sheet).getByText(/Just for today. Your current weight stays 10 kg/)).toBeInTheDocument();
+    expect(within(sheet).getAllByText(/7\.5 kg each/).length).toBeGreaterThan(0);
+    await u.click(within(sheet).getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Start now' }));
+    while (!screen.queryByRole('button', { name: 'Done set' })) await u.click(await screen.findByRole('button', { name: 'Skip' }));
+    expect(screen.getByText('7.5')).toBeInTheDocument();
+    await completeSession(u);
+    await u.click(screen.getByRole('radio', { name: 'Too easy' }));
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Done for today');
+    expect(stored().sessions[0]).toMatchObject({ weightOverridden: true, weightKg: 10 });
+    expect(stored().settings.currentWeightKg).toBe(10);
+    expect(screen.queryByText('Ready to move up')).not.toBeInTheDocument();
+  });
+});
+
+async function completeSession(u: ReturnType<typeof userEvent.setup>) {
+  for (let i = 0; i < 80; i++) {
+    if (screen.queryByText('How did that feel?')) return;
+    const doneSet = screen.queryByRole('button', { name: 'Done set' });
+    const skipRest = screen.queryByRole('button', { name: 'Skip rest' });
+    const skip = screen.queryByRole('button', { name: 'Skip' });
+    if (doneSet) await u.click(doneSet);
+    else if (skipRest) await u.click(skipRest);
+    else if (skip) await u.click(skip);
+    else await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+  }
+}
+
+describe('progression prompts', () => {
+  it('offers "Ready to move up" when the engine flags it, and Move up changes the weight', async () => {
+    const u = user();
+    seed({ sessions: [rated('2026-11-27', 'too_easy', [topAnchor(), topAnchor('db_bent_over_row')], { templateId: 'upper_a' })], ui: { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true } });
+    render(<App />);
+    expect(screen.getByText('Ready to move up')).toBeInTheDocument();
+    expect(screen.getByText(/Time to try 12.5 kg/)).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Move up to 12.5 kg' }));
+    expect(await screen.findByText('Now training with 12.5 kg.')).toBeInTheDocument();
+    expect(screen.queryByText('Ready to move up')).not.toBeInTheDocument();
+    expect(screen.getByText('12.5 kg dumbbells')).toBeInTheDocument();
+    expect(stored().settings.currentWeightKg).toBe(12.5);
+  });
+  it('"Not yet" hides the card until the next session', async () => {
+    const u = user();
+    seed({ sessions: [rated('2026-11-27', 'too_easy', [topAnchor()], { templateId: 'upper_a' })], ui: { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true } });
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Not yet' }));
+    expect(screen.queryByText('Ready to move up')).not.toBeInTheDocument();
+    expect(stored().settings.currentWeightKg).toBe(10);
+  });
+  it('suggests easing off after repeated "too hard" sessions', async () => {
+    seed({
+      settings: { ...defaultData().settings, currentWeightKg: 12.5 },
+      sessions: ['2026-11-25', '2026-11-26', '2026-11-27'].map((d) => log(d, { weightKg: 12.5, rating: 'too_hard', exercises: [exLog({ exerciseId: 'db_floor_press', anchor: true, sets: [{ reps: 5 }, { reps: 5 }, { reps: 5 }] })] })),
+      ui: { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true },
+    });
+    render(<App />);
+    expect(screen.getByText('Let’s ease off')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Drop to 10 kg' })).toBeInTheDocument();
+  });
+});
+
+describe('today states', () => {
+  it('rest day on a 3-day plan (Sunday is not scheduled)', () => {
+    seed({ settings: { ...defaultData().settings, daysPerWeek: 3 }, ui: { ...defaultData().ui, welcomeDismissed: true } });
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Rest day' })).toBeInTheDocument();
+    expect(screen.getByText(/Recovery is part of the program. Next up: Full Body A, tomorrow./)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Optional: 10-min mobility' })).toBeInTheDocument();
+  });
+  it('shows streak and completed state from saved history', () => {
+    seed({
+      sessions: [23, 24, 25, 26, 27, 28, 29].map((n, i) => log(`2026-11-${n}`, { templateId: ['upper_a', 'lower_a', 'bike_intervals', 'upper_b', 'lower_b', 'full_focus', 'recovery'][i], name: 'Session', exercises: [] })),
+      ui: { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true },
+    });
+    render(<App />);
+    expect(screen.getByText('Done for today')).toBeInTheDocument();
+    expect(screen.getByText('That’s 7 in a row. Nice work.')).toBeInTheDocument();
+    expect(screen.getByText('7-day streak')).toBeInTheDocument();
+  });
+  it('warns when storage is unavailable but still works', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('denied'); });
+    render(<App />);
+    expect(screen.getByText(/Private Browsing is on, so Cadence can’t save your progress./)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  });
+});
+
+describe('data: export, import, reset', () => {
+  it('exports a dated JSON backup (download fallback) and updates "Last backup"', async () => {
+    const u = user();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    (URL as unknown as { createObjectURL: () => string }).createObjectURL = () => 'blob:x';
+    (URL as unknown as { revokeObjectURL: () => void }).revokeObjectURL = () => {};
+    let captured: Blob | undefined;
+    (URL as unknown as { createObjectURL: (b: Blob) => string }).createObjectURL = (b) => { captured = b; return 'blob:x'; };
+    seed({ sessions: [log('2026-11-27')] });
+    render(<App />);
+    await u.click(tab('Settings'));
+    await u.click(screen.getByRole('button', { name: /Export backup/ }));
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    const json = JSON.parse(await captured!.text());
+    expect(json).toMatchObject({ app: 'cadence', schemaVersion: 1 });
+    expect(json.history).toHaveLength(1);
+    expect(await screen.findByText('Backup ready.')).toBeInTheDocument();
+    expect(screen.getByText(/Last backup: today/)).toBeInTheDocument();
+  });
+
+  it('imports a valid backup after a preview, replacing local data', async () => {
+    const u = user();
+    const src = defaultData();
+    src.settings = { ...src.settings, sessionLengthMin: 5, currentWeightKg: 15, daysPerWeek: 5 };
+    src.sessions = [log('2026-11-20'), log('2026-11-21')];
+    const file = new File([JSON.stringify(buildBackup(src, new Date('2026-11-25T10:00:00')))], 'cadence-backup.json', { type: 'application/json' });
+    render(<App />);
+    await u.click(tab('Settings'));
+    await u.upload(screen.getByTestId('import-input'), file);
+    const sheet = await screen.findByRole('dialog', { name: 'Restore this backup?' });
+    expect(within(sheet).getByText(/From 25 Nov · 2 sessions/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/15 kg · 5 min · 5 days/)).toBeInTheDocument();
+    await u.click(within(sheet).getByRole('button', { name: 'Restore backup' }));
+    expect(await screen.findByText('Backup restored.')).toBeInTheDocument();
+    expect(stored().settings).toMatchObject({ sessionLengthMin: 5, currentWeightKg: 15, daysPerWeek: 5 });
+    expect(stored().sessions).toHaveLength(2);
+  });
+
+  it('rejects a bad file with a friendly alert and leaves data alone', async () => {
+    const u = user();
+    seed({ sessions: [log('2026-11-20')] });
+    render(<App />);
+    await u.click(tab('Settings'));
+    await u.upload(screen.getByTestId('import-input'), new File(['not json at all'], 'x.json', { type: 'application/json' }));
+    const alert = await screen.findByRole('alertdialog');
+    expect(within(alert).getByText('Can’t read that file')).toBeInTheDocument();
+    expect(within(alert).getByText('This doesn’t look like a Cadence backup.')).toBeInTheDocument();
+    await u.click(within(alert).getByRole('button', { name: 'OK' }));
+    expect(stored().sessions).toHaveLength(1);
+    await u.upload(screen.getByTestId('import-input'), new File([JSON.stringify({ app: 'cadence', schemaVersion: 99 })], 'y.json', { type: 'application/json' }));
+    expect(await screen.findByText(/from a newer version of Cadence/)).toBeInTheDocument();
+  });
+
+  it('reset clears everything after the action sheet and returns to a fresh first run', async () => {
+    const u = user();
+    seed({ sessions: [log('2026-11-27')], ui: { ...defaultData().ui, welcomeDismissed: true } });
+    render(<App />);
+    await u.click(tab('Settings'));
+    await u.click(screen.getByRole('button', { name: 'Reset all data' }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByText(/deletes your settings and workout history/)).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Export backup first' })).toBeInTheDocument();
+    await u.click(within(sheet).getByRole('button', { name: 'Reset all data' }));
+    expect(await screen.findByText('All clear. Fresh start.')).toBeInTheDocument();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Today', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('Welcome to Cadence')).toBeInTheDocument();
+  });
+});
+
+describe('install to Home Screen', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
+  const setUA = (ua: string, standalone?: boolean) => {
+    Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true });
+    Object.defineProperty(navigator, 'standalone', { value: standalone, configurable: true });
+  };
+  afterEach(() => {
+    delete (navigator as unknown as Record<string, unknown>).userAgent;
+    delete (navigator as unknown as Record<string, unknown>).standalone;
+  });
+
+  it('shows the install banner in iOS Safari, with steps, and remembers a dismissal for 30 days', async () => {
+    const u = user();
+    setUA(IPHONE, false);
+    seed({ ui: { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true } });
+    const first = render(<App />);
+    expect(screen.getByText('Install Cadence')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: /How to install/ }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getAllByText('Add Cadence to your Home Screen').length).toBeGreaterThan(0);
+    expect(within(sheet).getByText(/Choose Add to Home Screen/)).toBeInTheDocument();
+    expect(within(sheet).queryByText('Started in Safari already?')).not.toBeInTheDocument(); // no history yet
+    await u.click(within(sheet).getByRole('button', { name: 'Done' }));
+    await u.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('Install Cadence')).not.toBeInTheDocument();
+    first.unmount();
+    render(<App />);
+    expect(screen.queryByText('Install Cadence')).not.toBeInTheDocument();
+    expect(stored().ui.installHintDismissedAt).not.toBeNull();
+  });
+  it('warns about separate storage when history exists', async () => {
+    const u = user();
+    setUA(IPHONE, false);
+    seed({ sessions: [log('2026-11-27')], ui: { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true } });
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: /How to install/ }));
+    expect(await screen.findByText('Started in Safari already?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Export backup' })).toBeInTheDocument();
+  });
+  it('is not shown when installed (standalone) or on other platforms', () => {
+    setUA(IPHONE, true);
+    seed({ ui: { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true } });
+    const { unmount } = render(<App />);
+    expect(screen.queryByText('Install Cadence')).not.toBeInTheDocument();
+    unmount();
+    setUA('Mozilla/5.0 (Windows NT 10.0) Chrome/120', undefined);
+    render(<App />);
+    expect(screen.queryByText('Install Cadence')).not.toBeInTheDocument();
+  });
+  it('Settings has the Add to Home Screen row until installed', async () => {
+    const u = user();
+    setUA(IPHONE, false);
+    render(<App />);
+    await u.click(tab('Settings'));
+    await u.click(screen.getByRole('button', { name: /Add to Home Screen/ }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+});
+
+describe('program tab states', () => {
+  it('shows done, missed, today and upcoming days and the lighter-week phase', async () => {
+    const u = user();
+    // Thursday 26 Nov: done Mon+Wed, missed Tue; Sunday 29 Nov is "today"
+    seed({
+      settings: { ...defaultData().settings, daysPerWeek: 5 },
+      sessions: [log('2026-11-23', { templateId: 'upper_a' }), log('2026-11-25', { templateId: 'lower_a' })],
+      ui: { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true },
+    });
+    vi.setSystemTime(new Date('2026-11-26T09:00:00'));
+    render(<App />);
+    await u.click(tab('Program'));
+    expect(screen.getByRole('button', { name: /Monday, Press & Row/ })).toBeInTheDocument();
+    expect(screen.getByText('Missed – no stress')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Thursday, .*, today/ })).toBeInTheDocument();
+    expect(screen.getAllByText('Rest').length).toBe(2); // Sat + Sun on a 5-day plan
+    await u.click(screen.getByRole('button', { name: /Monday, Press & Row/ }));
+    expect(await screen.findByText(/Completed/)).toBeInTheDocument();
+  });
+});
