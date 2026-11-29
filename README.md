@@ -28,6 +28,9 @@ Storage is one versioned key (`cadence.data`, `schemaVersion` in the payload). L
 
 ## Deploy
 
+**GitHub Pages (automated):** `.github/workflows/deploy.yml` lints, tests, builds and deploys on every push to `main`. One-time setup: repo Settings > Pages > Source: **GitHub Actions**. Site URL: `https://<owner>.github.io/<repo>/`.
+
+**Any other static host:** 
 `npm run build` produces a fully static site in `dist/` using relative URLs (`base: './'`), so it works from any path: GitHub Pages project sites, an S3 bucket, Netlify, or a plain web server. Upload the contents of `dist/`. HTTPS is required for the service worker and Home Screen install (GitHub Pages and most hosts provide it).
 
 The build writes `dist/sw.js`, a small service worker that caches the app shell, so the app works offline after the first load. Each build gets a new cache name, so updates are picked up on the next launch.
