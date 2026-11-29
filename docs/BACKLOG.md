@@ -41,3 +41,7 @@ Priority: P1 = next, P2 = soon, P3 = later.
 - P2 Reset timeline offset after weight increase
 - P2 Sheet exit animations
 - P1 Real-device QA on installed iOS PWA: Wake Lock, status bar, audio over music, offline install, Dynamic Type extremes
+
+## From brand QA v1.1 (P2 - see DESIGN_REVIEW.md "Brand QA")
+- P2 Welcome card defaults wrap mid-value ("10 / kg") - no-break space
+- P2 Settings > About version row VoiceOver label

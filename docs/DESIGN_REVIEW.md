@@ -230,3 +230,80 @@ Both P0s and all 10 original P1s pass in light and dark. There are no open P0s. 
 R-P1-2 restore discoverability, R-P1-3 legacy resume crash). Each is a few lines and none blocks release, but I recommend landing
 all three in this release. R-P1-3 is a one-line fix. Still outstanding as before: a 10-minute on-device pass on a real iPhone
 (installed to the Home Screen) for Wake Lock, status bar, audio and offline.
+
+---
+
+## Brand QA (v1.1)
+
+Build: `fff72eb`, fresh `npm run build` + `vite preview`. I ran the full Playwright capture in light and dark (all tabs, sheets, player, rest, paused,
+end alert, completion, seeded history, resume, rest day, SE, 22 px text) plus the first-run size matrix. Screenshots:
+`/tmp/claude-0/-home-user-cadence/9f9d660b-5677-5cd6-9fad-28caea3c61b4/scratchpad/ux-review/` (round-2 shots moved to `ux-review/round2/`).
+Icon and launch checks: `ux-review/brand-icons-check.png` and `ux-review/brand-splash-check.png`, plus pixel measurements of every PNG in `public/`.
+
+**Verdict: SHIP after the two P1 fixes below** (both small). There is no P0. The palette, contrast rules, CTA treatment, Shadow
+player, wordmark, icons and launch images all match §15.
+
+### What passes
+
+- **Colour roles:** lime CTAs with black text in both modes (light mode has the 10% edge). Blue tint in light, lime tint in dark (tabs, links, rings,
+  week strip, 8-week grid, chart line, chips, focus). No lime text on light and no blue text on dark anywhere I captured. A grep finds no Ember or
+  system-green/blue literals left in `src`, `public`, `index.html` or `tailwind.config.js`.
+- **Switches:** blue with a white knob (light), lime with a black knob (dark).
+- **Shadow player:** Get ready, exercise, rest, paused overlay and completion are black in light mode too. Lime ring and CTA.
+- **Wordmark:** 16 px, centred in Today's nav bar, black on light and white on dark, and it stays when the title collapses. Completion signature 14 px at 60%.
+  Settings › About row.
+- **First-run Start budget is unchanged:** Start bottom 520 px vs tab bar top 774 (390×844), 862 (430×932), 597 (375×667), 594 (390×664) and 498 (320×568);
+  465 vs 483 at 375×553; 723 vs 774 with 22 px text. All pass.
+- **Icons:** all opaque RGB on `#0732D1`. Mark width 71–72% of the canvas; the furthest lime pixel is **0.364 × W** from the centre, inside the maskable 0.40
+  circle (verified with a circular-mask preview). 180/192/512 and maskable are correct, and the manifest has `#000000` theme and background.
+- **Launch images:** all 11 sizes present, black, white wordmark at 50.0% width, centred at x 50% and y 46%, 29–83 KB each, and the `media` queries match §15.4.
+- **Speed stripes:** Today hero (4, top right, ready state only) and completion (7, staggered). Static with reduced motion.
+
+### P1 – should fix before release
+
+**BQ-P1-1 · Player · sheets and alerts render in the system theme (engineer's item a).** In light mode the "Today's weight" sheet,
+the "End workout?" alert and the "Ready to move up" sheet appear white and grey with blue tint over the black player
+(`light-24-player-weight-sheet.png`, `light-26-player-end-alert.png`). The cause: `Sheet`, `Alert`, `ActionSheet` and `Toast` portal to `document.body`,
+which is outside `.theme-shadow`.
+- **Fix** (`src/components/ui.tsx`): add a portal-target context.
+  ```tsx
+  export const OverlayRoot = createContext<HTMLElement | null>(null);
+  // in Sheet / Alert / ActionSheet / Toast:
+  const root = useContext(OverlayRoot);
+  return createPortal(<div className={cx('fixed inset-0', z)}>…</div>, root ?? document.body);
+  ```
+  In `Player.tsx`, keep a ref to the `theme-shadow` root div and wrap its children in
+  `<OverlayRoot.Provider value={rootEl}>`. Use `useState` plus a callback ref so the provider value is the element, not the ref.
+  Overlays then inherit the Shadow tokens. `fixed` positioning still works because the player root is itself `fixed inset-0` with no transform once the
+  `anim-sheet` animation ends. If a transform lingers, add `animation-fill-mode: none` to `.anim-sheet`.
+- Accept when a light-mode capture shows the weight sheet as `#1C1C1E` with a lime "Done", and the alert with lime "Keep going" and red "End".
+
+**BQ-P1-2 · Favicon · the "C" is missing its top stroke, so it really is an "L" (engineer's item b).** This isn't a legibility problem; it's a
+wrong glyph, and it's **my trace script's bug**. The CDNC. "C" is two outlines: the lower hook and a separate top bar. `trace_brand.py` kept only
+the outline with the smallest left edge, so `src/assets/brand/c-glyph.svg` contains just the hook (`favicon-32.png` zoomed in `brand-icons-check.png`).
+- **Fix:**
+  1. In `design/brand/trace/trace_brand.py` (`split_first_glyph` block), replace
+     `first = min(curves, key=lambda c: min(xs(c)))` / `firsts = [first]` with
+     `firsts = sorted(curves, key=lambda c: min(xs(c)))[:2]` (the hook starts at x≈1 and the top bar at x≈129; the D starts at x≈418), and
+     `gap = int(max(max(xs(c)) for c in firsts)) + 2`.
+  2. Re-run the trace, then `npm run icons`.
+  3. In `scripts/generate-icons.mjs`, size the favicon glyph by **width** so the wider two-part C fits: glyph width 62% of the tile, centred, which
+     keeps the same 14.08 rx tile.
+- Accept when, at 16 px and 32 px, the favicon reads as the brand C (top bar plus hook) on blue. If it's still weak at 16 px, the fallback is
+  "C." (glyph plus the full stop from the same trace) at 70% width.
+
+### P2 – polish
+
+- **BQ-P2-1 · Today · compact welcome defaults wrap mid-value** ("10 / kg", `light-01`). Join number and unit with a no-break space
+  (`` `${kg} kg` ``, also `10 min`) so line breaks only fall at the `·` separators.
+- **BQ-P2-2 · Settings › About · the version row lost its label for VoiceOver.** It now reads "Cadence, 1.0.0". Add
+  `<span className="sr-only-text">Version</span>` after the wordmark in that row's label.
+- **BQ-P2-3 · Today hero · the dumbbell line still uses the `bolt` icon** (carried over from P2-3). With a blue/lime system, the lightning bolt reads even more like "energy".
+  Swap it for the inline dumbbell glyph.
+- **BQ-P2-4 · Progress chart** carry-overs (P2-1/2) still apply. The recolour itself is correct.
+
+### Engineer's questions: rulings
+
+- **(a)** Valid. **P1**, fix above. The Shadow player must cover everything it opens.
+- **(b)** Valid, and worse than reported: the glyph is incomplete because of my trace script. **P1**, fix above. Low reach (browser tab only), but it's
+  the brand mark, and the fix takes about two minutes.
