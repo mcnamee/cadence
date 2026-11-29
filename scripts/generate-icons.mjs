@@ -25,11 +25,12 @@ const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 </svg>
 `;
 // Favicon: the first "C" of the trace (height 56% of the tile) on a rounded Blue tile.
-const gh = 64 * 0.56;
-const gw = (gh * 443) / 510;
+const vb = glyph.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);
+const gw = 64 * 0.62;
+const gh = (gw * vb[1]) / vb[0];
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="${64 * 0.22}" fill="${BLUE}"/>
-  <svg x="${(64 - gw) / 2}" y="${(64 - gh) / 2}" width="${gw}" height="${gh}" viewBox="0 0 443 510" fill="${LIME}"><path fill-rule="evenodd" d="${pathD(glyph)}"/></svg>
+  <svg x="${(64 - gw) / 2}" y="${(64 - gh) / 2}" width="${gw}" height="${gh}" viewBox="0 0 ${vb[0]} ${vb[1]}" fill="${LIME}"><path fill-rule="evenodd" d="${pathD(glyph)}"/></svg>
 </svg>
 `;
 writeFileSync(join(root, 'public/icon.svg'), icon);

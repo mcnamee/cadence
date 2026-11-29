@@ -1,6 +1,9 @@
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from './icons';
+
+/** Where overlays portal to. The player sets this to its Shadow-themed root so sheets/alerts inherit the dark tokens. */
+export const OverlayRoot = createContext<HTMLElement | null>(null);
 
 export const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(' ');
 
@@ -233,6 +236,7 @@ export function Sheet({
   open, onClose, title, children, action, large, z = 'z-[60]', hideTitle,
 }: { open: boolean; onClose: () => void; title: string; children: ReactNode; action?: ReactNode; large?: boolean; z?: string; hideTitle?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const root = useContext(OverlayRoot);
   const titleId = useId();
   const [dy, setDy] = useState(0);
   const drag = useRef<{ y: number; t: number } | null>(null);
@@ -272,13 +276,14 @@ export function Sheet({
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">{children}</div>
       </div>
     </div>,
-    document.body,
+    root ?? document.body,
   );
 }
 
 export interface AlertButton { label: string; onPress: () => void; style?: 'default' | 'bold' | 'destructive' }
 export function Alert({ open, title, message, buttons, onClose }: { open: boolean; title: string; message?: string; buttons: AlertButton[]; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  const root = useContext(OverlayRoot);
   const titleId = useId();
   useOverlay(open, onClose, ref);
   if (!open) return null;
@@ -303,7 +308,7 @@ export function Alert({ open, title, message, buttons, onClose }: { open: boolea
         </div>
       </div>
     </div>,
-    document.body,
+    root ?? document.body,
   );
 }
 
@@ -311,6 +316,7 @@ export function ActionSheet({
   open, message, actions, onClose,
 }: { open: boolean; message?: string; actions: Array<{ label: string; onPress: () => void; destructive?: boolean }>; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  const root = useContext(OverlayRoot);
   useOverlay(open, onClose, ref);
   if (!open) return null;
   return createPortal(
@@ -331,17 +337,18 @@ export function ActionSheet({
         <button type="button" onClick={onClose} className="mt-2 h-[57px] w-full rounded-btn bg-surface text-[20px] font-semibold text-accent active:bg-fill-2">Cancel</button>
       </div>
     </div>,
-    document.body,
+    root ?? document.body,
   );
 }
 
 // ---------------- Toast ----------------
 export function Toast({ text }: { text: string | null }) {
+  const root = useContext(OverlayRoot);
   if (!text) return null;
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+52px)] z-[90] flex justify-center px-4">
       <div role="status" className="anim-toast rounded-full bg-label px-4 py-2.5 text-subhead font-medium text-canvas shadow-float">{text}</div>
     </div>,
-    document.body,
+    root ?? document.body,
   );
 }

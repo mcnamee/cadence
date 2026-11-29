@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { evaluateWeight } from '../engine/progression';
 import type { SessionLog } from '../engine/log';
 import { formatKg } from '../engine/weights';
-import { Alert, Button, Sheet } from '../components/ui';
+import { Alert, Button, OverlayRoot, Sheet } from '../components/ui';
 import { endBeep, tickBeep, beep, unlockAudio } from '../lib/audio';
 import { isAndroid } from '../lib/platform';
 import { useWakeLock } from '../lib/useWakeLock';
@@ -19,6 +19,7 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
   const store = useStore();
   const { settings, ui, setUi, sessions, today } = store;
   const [now, setNow] = useState(() => Date.now());
+  const [rootEl, setRootEl] = useState<HTMLElement | null>(null);
   const ref = useRef(state);
   ref.current = state;
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -144,7 +145,8 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
   })();
 
   return (
-    <div className="theme-shadow anim-sheet fixed inset-0 z-50 flex flex-col bg-canvas text-label" data-testid="player">
+    <div ref={setRootEl} className="theme-shadow anim-sheet fixed inset-0 z-50 flex flex-col bg-canvas text-label" data-testid="player">
+      <OverlayRoot.Provider value={rootEl}>
       <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pl-safe-l pr-safe-r">
         {!state.finished && <TopBar s={state} timeLeft={timeLeft} onPause={doPause} />}
         <div key={state.idx} className="anim-step flex min-h-0 flex-1 flex-col">{body}</div>
@@ -191,6 +193,7 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
         </Button>
         <Button variant="plain" className="mx-auto mt-1 flex" onClick={() => { store.setUi({ progressionDismissedAt: sessions.length + 1 }); setSaved(null); onClose(); }}>Not yet</Button>
       </Sheet>
+      </OverlayRoot.Provider>
     </div>
   );
 }

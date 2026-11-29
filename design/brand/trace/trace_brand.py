@@ -40,9 +40,8 @@ def trace(path, name, crop=None, invert=False, split_first_glyph=False):
     if split_first_glyph:
         # first glyph ("C") = the outline with the smallest left edge (glyphs overlap in x because of the italic)
         def xs(c): return [c.start_point.x] + [s.end_point.x for s in c.segments]
-        first = min(curves, key=lambda c: min(xs(c)))
-        firsts = [first]
-        gap = int(max(xs(first))) + 2
+        firsts = sorted(curves, key=lambda c: min(xs(c)))[:2]
+        gap = int(max(max(xs(c)) for c in firsts)) + 2
         d1 = ''.join(path_d(c) for c in firsts)
         svg1 = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {gap} {h}" role="img" aria-label="Cadence">'
                 f'<path fill="currentColor" fill-rule="evenodd" d="{d1}"/></svg>\n')

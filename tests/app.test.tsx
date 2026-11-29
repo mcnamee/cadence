@@ -601,4 +601,20 @@ describe('design review fixes', () => {
     await u.click(tab('Settings'));
     expect(screen.queryByRole('button', { name: 'Restore from a backup' })).not.toBeInTheDocument();
   });
+
+  it('player sheets and alerts render inside the dark player theme', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Start now' }));
+    while (!screen.queryByRole('button', { name: 'Done set' })) await u.click(await screen.findByRole('button', { name: 'Skip' }));
+    const player = screen.getByTestId('player');
+    expect(player).toHaveClass('theme-shadow');
+    await u.click(screen.getByRole('button', { name: /Today's weight/ }));
+    expect(player.contains(await screen.findByRole('dialog'))).toBe(true);
+    await u.click(screen.getByRole('button', { name: 'Done' }));
+    await u.click(screen.getByRole('button', { name: 'Pause workout' }));
+    await u.click(screen.getByRole('button', { name: 'End workout' }));
+    expect(player.contains(await screen.findByRole('alertdialog'))).toBe(true);
+  });
 });
