@@ -18,3 +18,8 @@
 11. **Rep logging default** - Pre-fill with last session's reps for that exercise at the same weight, else the bottom of the rep range. Never the top. (Conservative = safe; prevents unearned progression.)
 12. **Rest-day optional mobility** - Remove for v1 per Decision 4 (backlog P3).
 13. **Today's weight** - Lower only, per Decision 6.
+
+## Brand refresh (user-supplied identity, design/brand/)
+14. **Brand assets** - Short form "CDNC." = app icon mark. Long form "CADENCE." (black/white) = in-app header wordmark and iOS splash screen wherever possible. Source JPEGs in design/brand/; ship as traced SVGs.
+15. **Palette** - Shadow #000000, Lime #E1FF00, Blue #0732D1 (reference sheet reads "#EIFF00" - interpreted as #E1FF00). Replaces Ember orange accent. UX designer owns contrast-safe application (lime is unreadable as text on white).
+16. **App icon** - Must use the yellow/blue colours: lime "CDNC." on Blue background (matches the reference sheet's blue tile), full-bleed for maskable.
