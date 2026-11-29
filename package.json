@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "icons": "node scripts/generate-icons.mjs",
+    "illustrations": "node scripts/illustrations.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {

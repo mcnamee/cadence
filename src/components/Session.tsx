@@ -7,6 +7,7 @@ import type { WeekDay } from '../engine/schedule';
 import { WEEKDAYS_LONG } from '../engine/dates';
 import { prescription } from '../lib/format';
 import { Icon } from './icons';
+import { IllustrationCard, IllustrationThumb } from './Illustration';
 import { cx, Group } from './ui';
 
 export function WeekStrip({ days }: { days: WeekDay[] }) {
@@ -63,6 +64,7 @@ export function ExerciseList({ session, overrideKg, expandable = true }: { sessi
           <div key={ex.exerciseId} className="row-sep" style={{ ['--sep-left' as string]: '16px' }}>
             <button type="button" disabled={!expandable} aria-expanded={expandable ? isOpen : undefined} onClick={() => setOpen(isOpen ? null : i)} className="flex w-full items-start gap-3 px-4 py-[11px] text-left active:bg-fill-2">
               <span className="tnum mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-fill-3 text-footnote font-semibold text-label-2">{i + 1}</span>
+              <IllustrationThumb exerciseId={ex.exerciseId} name={ex.name} />
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-medium">{ex.name}</span>
                 <span className="block text-subhead text-label-2">{prescription(ex, kg)}</span>
@@ -73,6 +75,9 @@ export function ExerciseList({ session, overrideKg, expandable = true }: { sessi
               <ul className="space-y-1 px-4 pb-3 pl-[52px] text-subhead text-label-2">
                 {ex.cues.map((c) => <li key={c} className="list-disc ml-4">{c}</li>)}
               </ul>
+            )}
+            {isOpen && (
+              <div className="px-4 pb-3"><IllustrationCard exerciseId={ex.exerciseId} name={ex.name} defaultOpen /></div>
             )}
           </div>
         );

@@ -51,6 +51,10 @@ try {
       await pg.getByRole('button', { name: 'Start', exact: true }).click();
       await pg.getByRole('button', { name: 'Start now' }).click();
       for (let i = 0; i < 10 && !(await pg.getByRole('button', { name: 'Done set' }).isVisible()); i++) await pg.getByRole('button', { name: 'Skip', exact: true }).click();
+      await pg.waitForTimeout(400);
+      const rb = await pg.getByText('reps', { exact: true }).first().boundingBox();
+      const ds = await pg.getByRole('button', { name: 'Done set' }).boundingBox();
+      check('reps tile and Done set visible at 320x568 with the illustration card collapsed', !!rb && !!ds && rb.y >= 0 && ds.y + ds.height <= 568, JSON.stringify({ rb, ds }));
       await pg.getByRole('button', { name: 'Done set' }).click();
       await pg.getByText('Reps you did').waitFor();
       await pg.waitForTimeout(400);

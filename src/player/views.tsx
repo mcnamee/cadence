@@ -6,6 +6,7 @@ import { formatKg } from '../engine/weights';
 import { Icon } from '../components/icons';
 import { Button, cx, IconButton, Ring, Stepper } from '../components/ui';
 import { prescription, repsLabel } from '../lib/format';
+import { IllustrationCard } from '../components/Illustration';
 import {
   exerciseFor, leadInRemainingMs, phasesOf, previousWorkIdx, stepAt, timerRemainingMs, weightFor, type PlayerState,
 } from './machine';
@@ -17,7 +18,7 @@ export type Act = {
 
 const ringSize = (vw: number, cap: number) => `min(${vw}vw, ${cap}px)`;
 
-function Cues({ cues, open, onToggle, safety }: { cues: string[]; open: boolean; onToggle: () => void; safety?: string }) {
+function Cues({ cues, open, onToggle, safety, exercise }: { cues: string[]; open: boolean; onToggle: () => void; safety?: string; exercise?: { id: string; name: string } }) {
   return (
     <div className="mt-4">
       <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-tap w-full items-center justify-between rounded-btn bg-surface-2 px-4 text-left text-headline">
@@ -30,6 +31,7 @@ function Cues({ cues, open, onToggle, safety }: { cues: string[]; open: boolean;
           {safety && <li className="ml-4 list-none text-subhead text-label-2">{safety}</li>}
         </ul>
       )}
+      {exercise && <IllustrationCard exerciseId={exercise.id} name={exercise.name} />}
     </div>
   );
 }
@@ -139,7 +141,7 @@ export function RepsView({ s, act, cuesOpen, toggleCues }: { s: PlayerState; act
           )}
         </div>
         <p className="mt-3 text-footnote text-label-2">{rirText(ex)}</p>
-        <Cues cues={ex.cues} safety={ex.safety} open={cuesOpen} onToggle={toggleCues} />
+        <Cues cues={ex.cues} safety={ex.safety} open={cuesOpen} onToggle={toggleCues} exercise={{ id: ex.exerciseId, name: ex.name }} />
       </div>
       <p className="px-4 pt-2 text-center text-subhead text-label-2">{nextLabel(s)}</p>
       <Controls s={s} act={act} primary={<Button variant="player" onClick={act.doneSet}>Done set</Button>} />
@@ -195,7 +197,7 @@ export function TimedWorkView({ s, now, act, cuesOpen, toggleCues, onPause }: { 
           </Ring>
         </div>
         {counting && <div className="mt-2 flex justify-center"><Button variant="plain" onClick={act.doneEarly}>Done early</Button></div>}
-        <Cues cues={ex.cues} safety={ex.safety} open={cuesOpen} onToggle={toggleCues} />
+        <Cues cues={ex.cues} safety={ex.safety} open={cuesOpen} onToggle={toggleCues} exercise={{ id: ex.exerciseId, name: ex.name }} />
       </div>
       <p className="px-4 pt-2 text-center text-subhead text-label-2">{nextLabel(s)}</p>
       <Controls
@@ -231,7 +233,7 @@ export function AutoView({ s, now, act, cuesOpen, toggleCues }: { s: PlayerState
             <div role="timer" aria-live="off" className={cx('tnum font-semibold leading-none', lastThree ? 'text-accent' : 'text-label')} style={{ fontSize: 'min(20vw, 5rem)' }}>{formatClock(rem)}</div>
           </Ring>
         </div>
-        <Cues cues={ex.cues} safety={ex.safety} open={cuesOpen} onToggle={toggleCues} />
+        <Cues cues={ex.cues} safety={ex.safety} open={cuesOpen} onToggle={toggleCues} exercise={{ id: st.exerciseId, name: ex.name }} />
       </div>
       <Controls s={s} act={act} hideSides primary={<Button variant="grey" className="!h-[72px] !rounded-player !text-title-3 w-full" onClick={act.skipStep}>Skip</Button>} />
     </>

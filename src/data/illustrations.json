@@ -1,0 +1,13 @@
+{
+  "ids": [],
+  "aliases": {
+    "db_floor_press_paused": "db_floor_press",
+    "pushup_tempo": "pushup",
+    "db_bent_over_row_paused": "db_bent_over_row",
+    "db_curl_slow": "db_curl",
+    "bike_easy": "bike",
+    "bike_zone2": "bike",
+    "bike_hard_interval": "bike",
+    "bike_sprint": "bike"
+  }
+}

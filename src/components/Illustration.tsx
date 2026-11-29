@@ -1,0 +1,39 @@
+import { useState } from 'react';
+import { illustrationUrl, resolveIllustration } from '../lib/illustrations';
+import { Icon } from './icons';
+import { cx } from './ui';
+
+/** Small square thumbnail for list rows. Renders nothing when there is no approved illustration. */
+export function IllustrationThumb({ exerciseId, name, className }: { exerciseId: string; name: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const id = resolveIllustration(exerciseId);
+  if (!id || failed) return null;
+  return (
+    <img
+      src={illustrationUrl(id)} alt={`${name} - start and end position`} width={44} height={44} loading="lazy" decoding="async"
+      onError={() => setFailed(true)} className={cx('size-11 shrink-0 rounded-lg bg-white object-cover', className)}
+    />
+  );
+}
+
+/** White rounded card (the art has a white background). Collapsed to a compact strip; tap to expand full width. */
+export function IllustrationCard({ exerciseId, name, defaultOpen = false }: { exerciseId: string; name: string; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [failed, setFailed] = useState(false);
+  const id = resolveIllustration(exerciseId);
+  if (!id || failed) return null;
+  const alt = `${name} - start and end position`;
+  return (
+    <div className="mt-3 overflow-hidden rounded-2xl bg-white text-black" data-testid="illustration-card">
+      <button
+        type="button" aria-expanded={open} aria-label={open ? 'Hide start and end position' : 'Show start and end position'} onClick={() => setOpen(!open)}
+        className="flex min-h-tap w-full items-center gap-3 px-3 py-2 text-left"
+      >
+        {!open && <img src={illustrationUrl(id)} alt={alt} width={40} height={40} loading="lazy" decoding="async" onError={() => setFailed(true)} className="size-10 shrink-0 rounded-lg object-cover" />}
+        <span className="flex-1 text-subhead font-medium">Start and end position</span>
+        <Icon name="chevron-down" size={16} className={cx('text-black/50 transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && <img src={illustrationUrl(id)} alt={alt} width={640} height={640} loading="lazy" decoding="async" onError={() => setFailed(true)} className="block aspect-square w-full" />}
+    </div>
+  );
+}
