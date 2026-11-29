@@ -1,0 +1,4276 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "name": "Cadence Program",
+    "author": "Physiotherapy / S&C consultant",
+    "spec": "docs/PROGRAM_SPEC.md",
+    "units": "kg, seconds",
+    "weightConvention": "All weights are per dumbbell. loadMode \"pair\" = one dumbbell in each hand at that weight; \"single\" = one dumbbell at that weight."
+  },
+  "defaults": {
+    "sessionLengthMin": 10,
+    "focusAreas": [],
+    "daysPerWeek": 7,
+    "startWeightKg": 10,
+    "currentWeightKg": 10,
+    "incrementKg": 2.5,
+    "maxWeightKg": null,
+    "suggestedMaxWeightKg": 24
+  },
+  "muscleGroups": [
+    {
+      "id": "chest",
+      "label": "Chest",
+      "maintenanceEffectiveSetsPerWeek": 4,
+      "focusEffectiveSetsPerWeek": 10,
+      "neverBelowMaintenance": false
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "maintenanceEffectiveSetsPerWeek": 6,
+      "focusEffectiveSetsPerWeek": 10,
+      "neverBelowMaintenance": true
+    },
+    {
+      "id": "shoulders",
+      "label": "Shoulders",
+      "maintenanceEffectiveSetsPerWeek": 4,
+      "focusEffectiveSetsPerWeek": 10,
+      "neverBelowMaintenance": false
+    },
+    {
+      "id": "arms",
+      "label": "Arms",
+      "maintenanceEffectiveSetsPerWeek": 3,
+      "focusEffectiveSetsPerWeek": 10,
+      "neverBelowMaintenance": false
+    },
+    {
+      "id": "legs",
+      "label": "Legs",
+      "maintenanceEffectiveSetsPerWeek": 6,
+      "focusEffectiveSetsPerWeek": 10,
+      "neverBelowMaintenance": true
+    },
+    {
+      "id": "core",
+      "label": "Core",
+      "maintenanceEffectiveSetsPerWeek": 3,
+      "focusEffectiveSetsPerWeek": 10,
+      "neverBelowMaintenance": true
+    }
+  ],
+  "sessionFormats": {
+    "strength_10": {
+      "sessionLengthMin": 10,
+      "warmupSec": 60,
+      "rounds": 3,
+      "slotsPerRound": 3,
+      "workSlotSec": 40,
+      "transitionSec": 10,
+      "interRoundRestSec": 20,
+      "cooldownSec": 45,
+      "hardSets": 9,
+      "totalSec": 585,
+      "formula": "warmupSec + rounds*slotsPerRound*workSlotSec + rounds*(slotsPerRound-1)*transitionSec + (rounds-1)*(interRoundRestSec+transitionSec) + cooldownSec",
+      "restBetweenSameExerciseSec": 130
+    },
+    "strength_5": {
+      "sessionLengthMin": 5,
+      "warmupSec": 30,
+      "rounds": 2,
+      "slotsPerRound": 3,
+      "workSlotSec": 40,
+      "transitionSec": 5,
+      "interRoundRestSec": 0,
+      "cooldownSec": 0,
+      "hardSets": 6,
+      "totalSec": 295,
+      "formula": "warmupSec + rounds*slotsPerRound*workSlotSec + rounds*(slotsPerRound-1)*transitionSec + (rounds-1)*(interRoundRestSec+transitionSec) + cooldownSec",
+      "restBetweenSameExerciseSec": 95
+    },
+    "deload_10": {
+      "sessionLengthMin": 10,
+      "warmupSec": 60,
+      "rounds": 2,
+      "slotsPerRound": 3,
+      "workSlotSec": 40,
+      "transitionSec": 10,
+      "interRoundRestSec": 20,
+      "cooldownSec": 45,
+      "hardSets": 6,
+      "totalSec": 415,
+      "formula": "warmupSec + rounds*slotsPerRound*workSlotSec + rounds*(slotsPerRound-1)*transitionSec + (rounds-1)*(interRoundRestSec+transitionSec) + cooldownSec",
+      "restBetweenSameExerciseSec": 130
+    },
+    "deload_5": {
+      "sessionLengthMin": 5,
+      "warmupSec": 30,
+      "rounds": 2,
+      "slotsPerRound": 3,
+      "workSlotSec": 40,
+      "transitionSec": 5,
+      "interRoundRestSec": 0,
+      "cooldownSec": 0,
+      "hardSets": 6,
+      "totalSec": 295,
+      "formula": "warmupSec + rounds*slotsPerRound*workSlotSec + rounds*(slotsPerRound-1)*transitionSec + (rounds-1)*(interRoundRestSec+transitionSec) + cooldownSec",
+      "restBetweenSameExerciseSec": 95
+    }
+  },
+  "phases": {
+    "blockLengthWeeks": 4,
+    "blocks": [
+      {
+        "index": 0,
+        "id": "foundation",
+        "name": "Foundation",
+        "weeks": [
+          1,
+          4
+        ],
+        "rirByWeek": [
+          3,
+          2,
+          2,
+          4
+        ],
+        "deloadWeek": 4,
+        "bikeProtocol": "foundation",
+        "bikeProtocolDeload": "zone2",
+        "goal": "Learn technique, calibrate weight, build the habit."
+      },
+      {
+        "index": 1,
+        "id": "build",
+        "name": "Build",
+        "weeks": [
+          5,
+          8
+        ],
+        "rirByWeek": [
+          2,
+          2,
+          1,
+          4
+        ],
+        "deloadWeek": 4,
+        "bikeProtocol": "rehit",
+        "bikeProtocolDeload": "zone2",
+        "goal": "Push closer to failure, progress weight via double progression."
+      },
+      {
+        "index": 2,
+        "id": "intensify",
+        "name": "Intensify",
+        "weeks": [
+          9,
+          12
+        ],
+        "rirByWeek": [
+          2,
+          1,
+          1,
+          4
+        ],
+        "deloadWeek": 4,
+        "bikeProtocol": "rehit",
+        "bikeProtocolDeload": "zone2",
+        "goal": "Hardest efforts; last set of failure-safe exercises may go to RIR 0."
+      }
+    ],
+    "afterLastBlock": "Repeat Build then Intensify alternately (block index 1,2,1,2...), blockIndex keeps incrementing for accessory rotation.",
+    "deloadRules": {
+      "strengthFormat": {
+        "5": "deload_5",
+        "10": "deload_10"
+      },
+      "rir": 4,
+      "progressionEvaluated": false,
+      "note": "Same exercises and weights; one fewer round in 10-min mode; stop every set ~4 reps short of failure."
+    },
+    "lastSetRir0AllowedWhen": "block.id == \"intensify\" && week in [2,3] && exercise.failureSafe && setIndex == last",
+    "rirFloorForNonFailureSafe": 1
+  },
+  "schedules": {
+    "3": [
+      "full_a",
+      "full_b",
+      "full_c"
+    ],
+    "4": [
+      "upper_a",
+      "lower_a",
+      "upper_b",
+      "lower_b"
+    ],
+    "5": [
+      "upper_a",
+      "lower_a",
+      "bike_intervals",
+      "upper_b",
+      "lower_b"
+    ],
+    "6": [
+      "upper_a",
+      "lower_a",
+      "bike_intervals",
+      "upper_b",
+      "lower_b",
+      "full_focus"
+    ],
+    "7": [
+      "upper_a",
+      "lower_a",
+      "bike_intervals",
+      "upper_b",
+      "lower_b",
+      "full_focus",
+      "recovery"
+    ]
+  },
+  "strengthSessionsPerWeek": {
+    "3": 3,
+    "4": 4,
+    "5": 4,
+    "6": 5,
+    "7": 5
+  },
+  "rotationRule": "Sequence-based: Today = next template in schedules[daysPerWeek] after the last completed one (wraps). If the user already completed daysPerWeek sessions this calendar week, Today offers the optional \"recovery\" template.",
+  "templates": [
+    {
+      "id": "upper_a",
+      "name": "Upper A - Press & Row",
+      "family": "upper",
+      "slots": [
+        {
+          "slotId": "A",
+          "role": "fixed",
+          "group": "chest",
+          "pattern": "horizontal_push",
+          "candidates": [
+            "db_floor_press"
+          ]
+        },
+        {
+          "slotId": "B",
+          "role": "fixed",
+          "group": "back",
+          "pattern": "horizontal_pull",
+          "candidates": [
+            "db_bent_over_row"
+          ]
+        },
+        {
+          "slotId": "C",
+          "role": "flex",
+          "group": null,
+          "pattern": null,
+          "candidates": null
+        }
+      ],
+      "kind": "strength",
+      "format": {
+        "5": "strength_5",
+        "10": "strength_10"
+      },
+      "warmup": {
+        "5": [
+          {
+            "exerciseId": "arm_circles",
+            "sec": 15
+          },
+          {
+            "exerciseId": "scap_pushup",
+            "sec": 15
+          }
+        ],
+        "10": [
+          {
+            "exerciseId": "cat_cow",
+            "sec": 20
+          },
+          {
+            "exerciseId": "thoracic_open_book",
+            "sec": 20,
+            "note": "10s per side"
+          },
+          {
+            "exerciseId": "scap_pushup",
+            "sec": 20
+          }
+        ]
+      },
+      "cooldown": {
+        "5": [],
+        "10": [
+          {
+            "exerciseId": "hip_flexor_stretch",
+            "sec": 45,
+            "note": "~20s per side, switch in the middle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lower_a",
+      "name": "Lower A - Squat & Hinge",
+      "family": "lower",
+      "slots": [
+        {
+          "slotId": "A",
+          "role": "fixed",
+          "group": "legs",
+          "pattern": "squat",
+          "candidates": [
+            "db_goblet_squat"
+          ]
+        },
+        {
+          "slotId": "B",
+          "role": "fixed",
+          "group": "legs",
+          "pattern": "hinge",
+          "candidates": [
+            "db_rdl"
+          ]
+        },
+        {
+          "slotId": "C",
+          "role": "flex",
+          "group": null,
+          "pattern": null,
+          "candidates": null
+        }
+      ],
+      "kind": "strength",
+      "format": {
+        "5": "strength_5",
+        "10": "strength_10"
+      },
+      "warmup": {
+        "5": [
+          {
+            "exerciseId": "glute_bridge_bw",
+            "sec": 15
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 15
+          }
+        ],
+        "10": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 20,
+            "note": "10s per side"
+          },
+          {
+            "exerciseId": "glute_bridge_bw",
+            "sec": 20
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 20,
+            "note": "slow rehearsal reps"
+          }
+        ]
+      },
+      "cooldown": {
+        "5": [],
+        "10": [
+          {
+            "exerciseId": "thoracic_open_book",
+            "sec": 45,
+            "note": "~20s per side, switch in the middle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "upper_b",
+      "name": "Upper B - Overhead & Upper Back",
+      "family": "upper",
+      "slots": [
+        {
+          "slotId": "A",
+          "role": "fixed",
+          "group": "shoulders",
+          "pattern": "vertical_push",
+          "candidates": [
+            "db_overhead_press"
+          ]
+        },
+        {
+          "slotId": "B",
+          "role": "fixed",
+          "group": "back",
+          "pattern": "pull",
+          "candidates": [
+            "db_tripod_row",
+            "db_pullover"
+          ]
+        },
+        {
+          "slotId": "C",
+          "role": "flex",
+          "group": null,
+          "pattern": null,
+          "candidates": null
+        }
+      ],
+      "kind": "strength",
+      "format": {
+        "5": "strength_5",
+        "10": "strength_10"
+      },
+      "warmup": {
+        "5": [
+          {
+            "exerciseId": "arm_circles",
+            "sec": 15
+          },
+          {
+            "exerciseId": "scap_pushup",
+            "sec": 15
+          }
+        ],
+        "10": [
+          {
+            "exerciseId": "cat_cow",
+            "sec": 20
+          },
+          {
+            "exerciseId": "thoracic_open_book",
+            "sec": 20,
+            "note": "10s per side"
+          },
+          {
+            "exerciseId": "scap_pushup",
+            "sec": 20
+          }
+        ]
+      },
+      "cooldown": {
+        "5": [],
+        "10": [
+          {
+            "exerciseId": "hip_flexor_stretch",
+            "sec": 45,
+            "note": "~20s per side, switch in the middle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lower_b",
+      "name": "Lower B - Lunge & Core",
+      "family": "lower",
+      "slots": [
+        {
+          "slotId": "A",
+          "role": "fixed",
+          "group": "legs",
+          "pattern": "lunge",
+          "candidates": [
+            "db_reverse_lunge",
+            "db_split_squat"
+          ]
+        },
+        {
+          "slotId": "B",
+          "role": "fixed",
+          "group": "core",
+          "pattern": "core",
+          "candidates": [
+            "ladder:anti_extension",
+            "ladder:plank"
+          ]
+        },
+        {
+          "slotId": "C",
+          "role": "flex",
+          "group": null,
+          "pattern": null,
+          "candidates": null
+        }
+      ],
+      "kind": "strength",
+      "format": {
+        "5": "strength_5",
+        "10": "strength_10"
+      },
+      "warmup": {
+        "5": [
+          {
+            "exerciseId": "glute_bridge_bw",
+            "sec": 15
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 15
+          }
+        ],
+        "10": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 20,
+            "note": "10s per side"
+          },
+          {
+            "exerciseId": "glute_bridge_bw",
+            "sec": 20
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 20,
+            "note": "slow rehearsal reps"
+          }
+        ]
+      },
+      "cooldown": {
+        "5": [],
+        "10": [
+          {
+            "exerciseId": "thoracic_open_book",
+            "sec": 45,
+            "note": "~20s per side, switch in the middle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "full_focus",
+      "name": "Focus Day - Your Areas + Posture",
+      "family": "full",
+      "slots": [
+        {
+          "slotId": "A",
+          "role": "flex",
+          "group": null,
+          "pattern": null,
+          "candidates": null
+        },
+        {
+          "slotId": "B",
+          "role": "flex",
+          "group": null,
+          "pattern": null,
+          "candidates": null
+        },
+        {
+          "slotId": "C",
+          "role": "fixed",
+          "group": "back",
+          "pattern": "rear_delt",
+          "candidates": [
+            "db_reverse_fly",
+            "prone_ytw"
+          ],
+          "note": "posture slot: never removed"
+        }
+      ],
+      "kind": "strength",
+      "format": {
+        "5": "strength_5",
+        "10": "strength_10"
+      },
+      "warmup": {
+        "5": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 15,
+            "note": "alternate sides"
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 15
+          }
+        ],
+        "10": [
+          {
+            "exerciseId": "cat_cow",
+            "sec": 20
+          },
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 20,
+            "note": "10s per side"
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 20
+          }
+        ]
+      },
+      "cooldown": {
+        "5": [],
+        "10": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 45,
+            "note": "~20s per side, switch in the middle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "full_a",
+      "name": "Full Body A",
+      "family": "full",
+      "slots": [
+        {
+          "slotId": "A",
+          "role": "fixed",
+          "group": "legs",
+          "pattern": "squat",
+          "candidates": [
+            "db_goblet_squat"
+          ]
+        },
+        {
+          "slotId": "B",
+          "role": "fixed",
+          "group": "chest",
+          "pattern": "horizontal_push",
+          "candidates": [
+            "db_floor_press"
+          ]
+        },
+        {
+          "slotId": "C",
+          "role": "fixed",
+          "group": "back",
+          "pattern": "horizontal_pull",
+          "candidates": [
+            "db_bent_over_row"
+          ]
+        }
+      ],
+      "kind": "strength",
+      "format": {
+        "5": "strength_5",
+        "10": "strength_10"
+      },
+      "warmup": {
+        "5": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 15,
+            "note": "alternate sides"
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 15
+          }
+        ],
+        "10": [
+          {
+            "exerciseId": "cat_cow",
+            "sec": 20
+          },
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 20,
+            "note": "10s per side"
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 20
+          }
+        ]
+      },
+      "cooldown": {
+        "5": [],
+        "10": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 45,
+            "note": "~20s per side, switch in the middle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "full_b",
+      "name": "Full Body B",
+      "family": "full",
+      "slots": [
+        {
+          "slotId": "A",
+          "role": "fixed",
+          "group": "legs",
+          "pattern": "hinge",
+          "candidates": [
+            "db_rdl"
+          ]
+        },
+        {
+          "slotId": "B",
+          "role": "fixed",
+          "group": "shoulders",
+          "pattern": "vertical_push",
+          "candidates": [
+            "db_overhead_press"
+          ]
+        },
+        {
+          "slotId": "C",
+          "role": "flex",
+          "group": null,
+          "pattern": null,
+          "candidates": null
+        }
+      ],
+      "kind": "strength",
+      "format": {
+        "5": "strength_5",
+        "10": "strength_10"
+      },
+      "warmup": {
+        "5": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 15,
+            "note": "alternate sides"
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 15
+          }
+        ],
+        "10": [
+          {
+            "exerciseId": "cat_cow",
+            "sec": 20
+          },
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 20,
+            "note": "10s per side"
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 20
+          }
+        ]
+      },
+      "cooldown": {
+        "5": [],
+        "10": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 45,
+            "note": "~20s per side, switch in the middle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "full_c",
+      "name": "Full Body C",
+      "family": "full",
+      "slots": [
+        {
+          "slotId": "A",
+          "role": "fixed",
+          "group": "legs",
+          "pattern": "lunge",
+          "candidates": [
+            "db_reverse_lunge",
+            "db_split_squat"
+          ]
+        },
+        {
+          "slotId": "B",
+          "role": "fixed",
+          "group": "back",
+          "pattern": "pull",
+          "candidates": [
+            "db_tripod_row",
+            "db_pullover"
+          ]
+        },
+        {
+          "slotId": "C",
+          "role": "flex",
+          "group": null,
+          "pattern": null,
+          "candidates": null
+        }
+      ],
+      "kind": "strength",
+      "format": {
+        "5": "strength_5",
+        "10": "strength_10"
+      },
+      "warmup": {
+        "5": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 15,
+            "note": "alternate sides"
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 15
+          }
+        ],
+        "10": [
+          {
+            "exerciseId": "cat_cow",
+            "sec": 20
+          },
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 20,
+            "note": "10s per side"
+          },
+          {
+            "exerciseId": "bw_squat",
+            "sec": 20
+          }
+        ]
+      },
+      "cooldown": {
+        "5": [],
+        "10": [
+          {
+            "exerciseId": "worlds_greatest_stretch",
+            "sec": 45,
+            "note": "~20s per side, switch in the middle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bike_intervals",
+      "name": "Bike Intervals",
+      "kind": "bike",
+      "family": "bike",
+      "description": "Cardiovascular fitness via short intervals (REHIT-style once past the Foundation block).",
+      "protocols": {
+        "foundation": {
+          "5": [
+            {
+              "exerciseId": "bike_easy",
+              "sec": 60,
+              "label": "Warm-up"
+            },
+            {
+              "exerciseId": "bike_hard_interval",
+              "sec": 20,
+              "label": "Hard 1/3 (RPE 7-8)"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 40,
+              "label": "Easy recovery"
+            },
+            {
+              "exerciseId": "bike_hard_interval",
+              "sec": 20,
+              "label": "Hard 2/3 (RPE 7-8)"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 40,
+              "label": "Easy recovery"
+            },
+            {
+              "exerciseId": "bike_hard_interval",
+              "sec": 20,
+              "label": "Hard 3/3 (RPE 7-8)"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 40,
+              "label": "Easy recovery"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 50,
+              "label": "Cool-down"
+            }
+          ],
+          "10": [
+            {
+              "exerciseId": "bike_easy",
+              "sec": 120,
+              "label": "Warm-up, build to moderate"
+            },
+            {
+              "exerciseId": "bike_hard_interval",
+              "sec": 30,
+              "label": "Hard 1/4 (RPE 7-8)"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 60,
+              "label": "Easy recovery"
+            },
+            {
+              "exerciseId": "bike_hard_interval",
+              "sec": 30,
+              "label": "Hard 2/4 (RPE 7-8)"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 60,
+              "label": "Easy recovery"
+            },
+            {
+              "exerciseId": "bike_hard_interval",
+              "sec": 30,
+              "label": "Hard 3/4 (RPE 7-8)"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 60,
+              "label": "Easy recovery"
+            },
+            {
+              "exerciseId": "bike_hard_interval",
+              "sec": 30,
+              "label": "Hard 4/4 (RPE 7-8)"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 60,
+              "label": "Easy recovery"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 90,
+              "label": "Cool-down"
+            }
+          ]
+        },
+        "rehit": {
+          "5": [
+            {
+              "exerciseId": "bike_easy",
+              "sec": 75,
+              "label": "Warm-up, last 15s moderate"
+            },
+            {
+              "exerciseId": "bike_sprint",
+              "sec": 20,
+              "label": "Sprint 1/2 ALL-OUT"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 100,
+              "label": "Very easy recovery"
+            },
+            {
+              "exerciseId": "bike_sprint",
+              "sec": 20,
+              "label": "Sprint 2/2 ALL-OUT"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 75,
+              "label": "Cool-down"
+            }
+          ],
+          "10": [
+            {
+              "exerciseId": "bike_easy",
+              "sec": 150,
+              "label": "Warm-up, last 30s moderate"
+            },
+            {
+              "exerciseId": "bike_sprint",
+              "sec": 20,
+              "label": "Sprint 1/2 ALL-OUT"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 180,
+              "label": "Very easy recovery"
+            },
+            {
+              "exerciseId": "bike_sprint",
+              "sec": 20,
+              "label": "Sprint 2/2 ALL-OUT"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 200,
+              "label": "Cool-down, keep legs moving"
+            }
+          ]
+        },
+        "zone2": {
+          "5": [
+            {
+              "exerciseId": "bike_easy",
+              "sec": 30,
+              "label": "Warm-up"
+            },
+            {
+              "exerciseId": "bike_zone2",
+              "sec": 240,
+              "label": "Steady Zone 2, conversational"
+            }
+          ],
+          "10": [
+            {
+              "exerciseId": "bike_easy",
+              "sec": 60,
+              "label": "Warm-up"
+            },
+            {
+              "exerciseId": "bike_zone2",
+              "sec": 480,
+              "label": "Steady Zone 2, conversational"
+            },
+            {
+              "exerciseId": "bike_easy",
+              "sec": 30,
+              "label": "Cool-down"
+            }
+          ]
+        }
+      },
+      "totals": {
+        "foundation": {
+          "5": 290,
+          "10": 570
+        },
+        "rehit": {
+          "5": 290,
+          "10": 570
+        },
+        "zone2": {
+          "5": 270,
+          "10": 570
+        }
+      }
+    },
+    {
+      "id": "recovery",
+      "name": "Recovery - Desk Reset + Easy Spin",
+      "kind": "recovery",
+      "family": "recovery",
+      "description": "Mobility for desk-worker problem areas (hips, thoracic spine, neck) plus easy cycling to promote recovery.",
+      "protocols": {
+        "standard": {
+          "5": [
+            {
+              "exerciseId": "cat_cow",
+              "sec": 30,
+              "label": "Spine warm-up"
+            },
+            {
+              "exerciseId": "thoracic_open_book",
+              "sec": 60,
+              "label": "30s per side"
+            },
+            {
+              "exerciseId": "hip_flexor_stretch",
+              "sec": 60,
+              "label": "30s per side"
+            },
+            {
+              "exerciseId": "worlds_greatest_stretch",
+              "sec": 60,
+              "label": "30s per side"
+            },
+            {
+              "exerciseId": "ninety_ninety",
+              "sec": 30,
+              "label": "Hip rotation"
+            },
+            {
+              "exerciseId": "childs_pose",
+              "sec": 30,
+              "label": "Breathe"
+            }
+          ],
+          "10": [
+            {
+              "exerciseId": "cat_cow",
+              "sec": 30,
+              "label": "Spine warm-up"
+            },
+            {
+              "exerciseId": "thoracic_open_book",
+              "sec": 60,
+              "label": "30s per side"
+            },
+            {
+              "exerciseId": "worlds_greatest_stretch",
+              "sec": 60,
+              "label": "30s per side"
+            },
+            {
+              "exerciseId": "hip_flexor_stretch",
+              "sec": 60,
+              "label": "30s per side"
+            },
+            {
+              "exerciseId": "ninety_ninety",
+              "sec": 30,
+              "label": "Hip rotation"
+            },
+            {
+              "exerciseId": "bird_dog",
+              "sec": 30,
+              "label": "Slow, 2s holds"
+            },
+            {
+              "exerciseId": "childs_pose",
+              "sec": 30,
+              "label": "Breathe"
+            },
+            {
+              "exerciseId": "bike_zone2",
+              "sec": 240,
+              "label": "Easy Zone 2 spin"
+            }
+          ]
+        }
+      },
+      "totals": {
+        "standard": {
+          "5": 270,
+          "10": 540
+        }
+      }
+    }
+  ],
+  "ladders": {
+    "pushup": [
+      "pushup_knee",
+      "pushup",
+      "pushup_tempo",
+      "pushup_archer"
+    ],
+    "anti_extension": [
+      "dead_bug",
+      "db_dead_bug",
+      "hollow_hold"
+    ],
+    "plank": [
+      "plank",
+      "plank_shoulder_tap"
+    ],
+    "bridge": [
+      "glute_bridge_bw",
+      "single_leg_glute_bridge"
+    ]
+  },
+  "ladderDefaults": {
+    "pushup": "pushup",
+    "anti_extension": "dead_bug",
+    "plank": "plank",
+    "bridge": "glute_bridge_bw"
+  },
+  "focusEngine": {
+    "creditPrimary": 1,
+    "creditSecondary": 0.5,
+    "targetsEffectiveSetsPerWeek": {
+      "focus": 10,
+      "maintenance": {
+        "chest": 4,
+        "back": 6,
+        "shoulders": 4,
+        "arms": 3,
+        "legs": 6,
+        "core": 3
+      }
+    },
+    "neverBelowMaintenance": [
+      "back",
+      "legs",
+      "core"
+    ],
+    "focusMinDirectSlotsPerWeek": 2,
+    "maxSlotsPerGroupPerSession": {
+      "chest": 1,
+      "back": 1,
+      "shoulders": 1,
+      "arms": 2,
+      "legs": 2,
+      "core": 1
+    },
+    "tieBreakPriority": [
+      "back",
+      "legs",
+      "chest",
+      "shoulders",
+      "core",
+      "arms"
+    ],
+    "emptyFocusMeans": "balanced",
+    "allFocusMeans": "balanced",
+    "flexPools": {
+      "chest": [
+        "ladder:pushup",
+        "db_floor_fly",
+        "db_floor_press_paused"
+      ],
+      "back": [
+        "db_reverse_fly",
+        "db_pullover",
+        "db_tripod_row",
+        "prone_ytw"
+      ],
+      "shoulders": [
+        "db_lateral_raise",
+        "pike_pushup",
+        "db_arnold_press",
+        "db_half_kneeling_press"
+      ],
+      "arms": [
+        "db_curl",
+        "db_overhead_triceps_ext",
+        "db_hammer_curl",
+        "db_floor_skull_crusher",
+        "db_close_grip_floor_press",
+        "pushup_close_grip"
+      ],
+      "legs": [
+        "db_glute_bridge",
+        "db_split_squat",
+        "db_calf_raise",
+        "db_single_leg_rdl",
+        "ladder:bridge"
+      ],
+      "core": [
+        "ladder:anti_extension",
+        "side_plank",
+        "ladder:plank",
+        "reverse_crunch",
+        "db_suitcase_march",
+        "bird_dog"
+      ]
+    },
+    "algorithm": [
+      "1. Run once per calendar week (and whenever settings change) for schedules[daysPerWeek], sessionLength and blockIndex. Output is deterministic and shown on the Program screen.",
+      "2. focus = settings.focusAreas; if empty or all six -> balanced: treat every group as focus.",
+      "3. target[g] = focus.includes(g) ? targets.focus : targets.maintenance[g] (effective sets/week).",
+      "4. Resolve every fixed slot: candidates[blockIndex % candidates.length]; \"ladder:X\" resolves to progress.ladders[X] (default: ladderDefaults[X]). Add credit: each primary group += rounds * creditPrimary, each secondary group += rounds * creditSecondary; slots[primaryGroups[0]] += 1.",
+      "5. For each flex slot in schedule order then slot order: avail = groups whose count of primary slots already in this session < maxSlotsPerGroupPerSession[g].",
+      "   Stage A: neverBelowMaintenance groups with credit < maintenance target (health floor).",
+      "   Stage B: focus groups with slots < focusMinDirectSlotsPerWeek; pick the one with fewest slots (tie: tieBreakPriority).",
+      "   Stage C: focus groups with deficit > 0, highest relative deficit (target-credit)/target first (tie: tieBreakPriority).",
+      "   Stage D: any group with deficit > 0, same ordering.  Stage E: focus groups.  Stage F: any avail group.",
+      "   Take the first non-empty stage (intersected with avail), choose its best group g.",
+      "6. Exercise for g: walk flexPools[g] starting at index (blockIndex % pool.length); take the first resolved id not already used this week AND whose pattern is not already in this session; else first whose pattern is not in the session; else the start item. Add credit as in step 4.",
+      "7. Ordering inside the session: slot order A, B, C as listed (fixed compound first). Equipment hint: if two consecutive slots need different dumbbell weights, show the next weight during the transition."
+    ],
+    "recommendationSummary": "Focus areas ADD emphasis; they never delete a group. Non-focus groups keep their fixed-slot maintenance dose. Back (pulling/posture) and legs/posterior chain are hard-wired into fixed slots on every schedule and protected by the Stage A health floor; arms may receive zero direct sets when not a focus because rows and presses train them indirectly.",
+    "examples": [
+      {
+        "label": "Balanced (default), 7 days, 10 min",
+        "daysPerWeek": 7,
+        "focusAreas": [],
+        "sessionLengthMin": 10,
+        "blockIndex": 0,
+        "sessions": [
+          {
+            "templateId": "upper_a",
+            "exercises": [
+              "db_floor_press (fixed)",
+              "db_bent_over_row (fixed)",
+              "db_curl (flex:arms)"
+            ]
+          },
+          {
+            "templateId": "lower_a",
+            "exercises": [
+              "db_goblet_squat (fixed)",
+              "db_rdl (fixed)",
+              "pushup (flex:chest)"
+            ]
+          },
+          {
+            "templateId": "upper_b",
+            "exercises": [
+              "db_overhead_press (fixed)",
+              "db_tripod_row (fixed)",
+              "side_plank (flex:core)"
+            ]
+          },
+          {
+            "templateId": "lower_b",
+            "exercises": [
+              "db_reverse_lunge (fixed)",
+              "dead_bug (fixed)",
+              "db_lateral_raise (flex:shoulders)"
+            ]
+          },
+          {
+            "templateId": "full_focus",
+            "exercises": [
+              "db_overhead_triceps_ext (flex:arms)",
+              "db_floor_fly (flex:chest)",
+              "db_reverse_fly (fixed)"
+            ]
+          }
+        ],
+        "weeklyDirectSets": {
+          "chest": 9,
+          "back": 9,
+          "shoulders": 6,
+          "arms": 6,
+          "legs": 9,
+          "core": 6
+        },
+        "weeklyEffectiveSets": {
+          "chest": 9,
+          "back": 10.5,
+          "shoulders": 13.5,
+          "arms": 13.5,
+          "legs": 9,
+          "core": 15
+        }
+      },
+      {
+        "label": "Focus chest + arms, 7 days, 10 min",
+        "daysPerWeek": 7,
+        "focusAreas": [
+          "chest",
+          "arms"
+        ],
+        "sessionLengthMin": 10,
+        "blockIndex": 0,
+        "sessions": [
+          {
+            "templateId": "upper_a",
+            "exercises": [
+              "db_floor_press (fixed)",
+              "db_bent_over_row (fixed)",
+              "db_curl (flex:arms)"
+            ]
+          },
+          {
+            "templateId": "lower_a",
+            "exercises": [
+              "db_goblet_squat (fixed)",
+              "db_rdl (fixed)",
+              "pushup (flex:chest)"
+            ]
+          },
+          {
+            "templateId": "upper_b",
+            "exercises": [
+              "db_overhead_press (fixed)",
+              "db_tripod_row (fixed)",
+              "db_overhead_triceps_ext (flex:arms)"
+            ]
+          },
+          {
+            "templateId": "lower_b",
+            "exercises": [
+              "db_reverse_lunge (fixed)",
+              "dead_bug (fixed)",
+              "db_floor_fly (flex:chest)"
+            ]
+          },
+          {
+            "templateId": "full_focus",
+            "exercises": [
+              "db_floor_press_paused (flex:chest)",
+              "db_hammer_curl (flex:arms)",
+              "db_reverse_fly (fixed)"
+            ]
+          }
+        ],
+        "weeklyDirectSets": {
+          "chest": 12,
+          "back": 9,
+          "shoulders": 3,
+          "arms": 9,
+          "legs": 9,
+          "core": 3
+        },
+        "weeklyEffectiveSets": {
+          "chest": 12,
+          "back": 10.5,
+          "shoulders": 12,
+          "arms": 18,
+          "legs": 9,
+          "core": 12
+        }
+      },
+      {
+        "label": "Focus legs only, 7 days, 10 min",
+        "daysPerWeek": 7,
+        "focusAreas": [
+          "legs"
+        ],
+        "sessionLengthMin": 10,
+        "blockIndex": 0,
+        "sessions": [
+          {
+            "templateId": "upper_a",
+            "exercises": [
+              "db_floor_press (fixed)",
+              "db_bent_over_row (fixed)",
+              "db_glute_bridge (flex:legs)"
+            ]
+          },
+          {
+            "templateId": "lower_a",
+            "exercises": [
+              "db_goblet_squat (fixed)",
+              "db_rdl (fixed)",
+              "pushup (flex:chest)"
+            ]
+          },
+          {
+            "templateId": "upper_b",
+            "exercises": [
+              "db_overhead_press (fixed)",
+              "db_tripod_row (fixed)",
+              "db_split_squat (flex:legs)"
+            ]
+          },
+          {
+            "templateId": "lower_b",
+            "exercises": [
+              "db_reverse_lunge (fixed)",
+              "dead_bug (fixed)",
+              "db_calf_raise (flex:legs)"
+            ]
+          },
+          {
+            "templateId": "full_focus",
+            "exercises": [
+              "db_single_leg_rdl (flex:legs)",
+              "glute_bridge_bw (flex:legs)",
+              "db_reverse_fly (fixed)"
+            ]
+          }
+        ],
+        "weeklyDirectSets": {
+          "chest": 6,
+          "back": 9,
+          "shoulders": 3,
+          "arms": 0,
+          "legs": 24,
+          "core": 3
+        },
+        "weeklyEffectiveSets": {
+          "chest": 6,
+          "back": 12,
+          "shoulders": 9,
+          "arms": 7.5,
+          "legs": 24,
+          "core": 18
+        }
+      },
+      {
+        "label": "Focus shoulders + arms, 4 days, 10 min",
+        "daysPerWeek": 4,
+        "focusAreas": [
+          "shoulders",
+          "arms"
+        ],
+        "sessionLengthMin": 10,
+        "blockIndex": 0,
+        "sessions": [
+          {
+            "templateId": "upper_a",
+            "exercises": [
+              "db_floor_press (fixed)",
+              "db_bent_over_row (fixed)",
+              "db_curl (flex:arms)"
+            ]
+          },
+          {
+            "templateId": "lower_a",
+            "exercises": [
+              "db_goblet_squat (fixed)",
+              "db_rdl (fixed)",
+              "db_lateral_raise (flex:shoulders)"
+            ]
+          },
+          {
+            "templateId": "upper_b",
+            "exercises": [
+              "db_overhead_press (fixed)",
+              "db_tripod_row (fixed)",
+              "db_overhead_triceps_ext (flex:arms)"
+            ]
+          },
+          {
+            "templateId": "lower_b",
+            "exercises": [
+              "db_reverse_lunge (fixed)",
+              "dead_bug (fixed)",
+              "pike_pushup (flex:shoulders)"
+            ]
+          }
+        ],
+        "weeklyDirectSets": {
+          "chest": 3,
+          "back": 6,
+          "shoulders": 9,
+          "arms": 6,
+          "legs": 9,
+          "core": 3
+        },
+        "weeklyEffectiveSets": {
+          "chest": 3,
+          "back": 7.5,
+          "shoulders": 12,
+          "arms": 13.5,
+          "legs": 9,
+          "core": 10.5
+        }
+      },
+      {
+        "label": "Balanced, 3 days, 5 min",
+        "daysPerWeek": 3,
+        "focusAreas": [],
+        "sessionLengthMin": 5,
+        "blockIndex": 0,
+        "sessions": [
+          {
+            "templateId": "full_a",
+            "exercises": [
+              "db_goblet_squat (fixed)",
+              "db_floor_press (fixed)",
+              "db_bent_over_row (fixed)"
+            ]
+          },
+          {
+            "templateId": "full_b",
+            "exercises": [
+              "db_rdl (fixed)",
+              "db_overhead_press (fixed)",
+              "db_reverse_fly (flex:back)"
+            ]
+          },
+          {
+            "templateId": "full_c",
+            "exercises": [
+              "db_reverse_lunge (fixed)",
+              "db_tripod_row (fixed)",
+              "dead_bug (flex:core)"
+            ]
+          }
+        ],
+        "weeklyDirectSets": {
+          "chest": 2,
+          "back": 6,
+          "shoulders": 2,
+          "arms": 0,
+          "legs": 6,
+          "core": 2
+        },
+        "weeklyEffectiveSets": {
+          "chest": 2,
+          "back": 7,
+          "shoulders": 5,
+          "arms": 4,
+          "legs": 6,
+          "core": 7
+        }
+      }
+    ]
+  },
+  "progression": {
+    "weightModel": {
+      "referenceWeight": "settings.currentWeightKg = the per-dumbbell weight the user uses on anchor exercises with multiplier 1.0 (floor press, bent-over row)",
+      "exerciseWeightFormula": "clamp(roundToIncrement(currentWeightKg * exercise.weightMultiplier + offsetSteps[exerciseId] * incrementKg), minWeightKg, maxWeightKg)",
+      "rounding": "roundToIncrement(x) = incrementKg * ceil(x / incrementKg - 0.5)  // nearest multiple, exact halves round DOWN (safer)",
+      "minWeightKg": "incrementKg (never prescribe 0 kg for a weighted exercise)",
+      "maxWeightKg": "settings.maxWeightKg if set (suggest default 24, typical adjustable dumbbell max), else no cap",
+      "offsetSteps": {
+        "range": [
+          -2,
+          2
+        ],
+        "default": 0,
+        "note": "Per-exercise simple adjustment in increments. Stored per exercise id."
+      }
+    },
+    "inputs": {
+      "perSet": [
+        "exerciseId",
+        "setIndex",
+        "targetMin",
+        "targetMax",
+        "repsAchieved (or secondsAchieved for time type)",
+        "weightKg"
+      ],
+      "perSession": [
+        "date",
+        "templateId",
+        "weekIndex",
+        "blockIndex",
+        "isDeload",
+        "sessionLengthMin",
+        "rating: too_easy | just_right | too_hard (optional per-exercise rating overrides session rating)",
+        "completed (bool)"
+      ]
+    },
+    "exposureClassification": {
+      "definition": "An exposure = all logged sets of one exercise in one non-deload session, performed at the prescribed weight.",
+      "top": "every set repsAchieved >= targetMax AND rating != too_hard",
+      "miss": "any set repsAchieved < targetMin OR rating == too_hard",
+      "ok": "neither top nor miss",
+      "ignoreFirstSessionAfterIncrease": "misses in the first session after a global increase do not count toward DECREASE"
+    },
+    "globalWeightRules": {
+      "evaluateWhen": "after every completed strength session that is not a deload",
+      "window": "last 4 non-deload strength sessions at currentWeightKg (fewer if fewer exist)",
+      "INCREASE": {
+        "all": [
+          "sessionsAtCurrentWeight >= 3 AND daysAtCurrentWeight >= 7",
+          "at least 2/3 of anchor exposures in the window are top",
+          "no anchor exposure in the last 2 sessions is a miss",
+          "last session rating != too_hard"
+        ],
+        "orFastTrack": "sessionsAtCurrentWeight >= 3 AND last 2 sessions rated too_easy AND no miss in the window",
+        "orCalibration": "program day <= 14 AND a session with every anchor exposure top AND rating too_easy (no dwell requirement; corrects a too-light starting weight)",
+        "action": "recommend currentWeightKg + incrementKg (user confirms in a prompt). Reset offsets that would make an exercise exceed the new rounded weight by more than 1 step."
+      },
+      "DECREASE": {
+        "any": [
+          "in the last 3 strength sessions >= 2 rated too_hard AND >= 50% of anchor exposures in those sessions are miss",
+          ">= 50% of anchor exposures in the window are miss (window >= 3 sessions)"
+        ],
+        "action": "recommend currentWeightKg - incrementKg (not below minWeightKg); reset counters"
+      },
+      "HOLD": "otherwise (the default). Message: \"Stay at X kg, aim for more reps.\""
+    },
+    "perExerciseRules": {
+      "appliesTo": "weighted non-anchor exercises (anchors move only with the global weight)",
+      "stepUp": "3 consecutive top exposures while the global weight is unchanged -> suggest offsetSteps +1 (or swap to harderId if offset already +2)",
+      "stepDown": "2 consecutive miss exposures -> suggest offsetSteps -1 (or swap to easierId if offset already -2)"
+    },
+    "bodyweightRules": {
+      "repsType": "Double progression on reps: target range [min,max]. 2 consecutive top exposures -> move to next exercise in the ladder (harderId), start at targetMin. 2 consecutive miss exposures -> move to easierId.",
+      "timeType": "Each exposure where every set reaches the current target duration -> next target = min(current + 5s, durationSec.max). 2 consecutive exposures at durationSec.max -> harderId. 2 misses -> target - 5s (not below min) then easierId.",
+      "tempoNote": "Ladders deliberately include tempo/pause variations as the step between variations.",
+      "ladderStateStorage": "progress.ladders[ladderId] = current exercise id; progress.timeTargets[exerciseId] = seconds"
+    },
+    "reactiveDeload": {
+      "triggers": [
+        ">= 3 too_hard ratings in the last 5 strength sessions",
+        "anchor miss rate >= 33% in 2 consecutive calendar weeks with no weight change"
+      ],
+      "action": "offer \"Take a lighter week now\" -> next 7 days use deload formats; block week counter pauses"
+    },
+    "returnAfterBreak": {
+      "gap7to13Days": "same weight; first session at RIR 3 regardless of block week",
+      "gap14PlusDays": "recommend currentWeightKg - incrementKg and a lighter (deload-format) week; then resume the block where it stopped",
+      "gap42PlusDays": "restart at the Foundation block, weight - 2 increments (or start weight, whichever is higher)"
+    },
+    "capRule": "If an exercise's computed weight exceeds maxWeightKg (common first for goblet squat, RDL, glute bridge, suitcase march), prescribe maxWeightKg and, once that exercise records 2 consecutive top exposures at the cap, swap it to its harderId (e.g. goblet squat -> split squat, RDL -> single-leg RDL).",
+    "atMaxWeight": "When currentWeightKg reaches maxWeightKg, global increases stop. Anchors progress by swapping to their harderId variation after 2 consecutive top exposures (paused floor press, paused row, Arnold press, split squat, single-leg RDL); lighter exercises continue via offsetSteps; bodyweight ladders continue as normal.",
+    "expectedTimeline": {
+      "description": "Expected active training week at which a typical novice-to-intermediate user is ready for each next weight. A guide for the Progress screen, never a gate.",
+      "formula": "week_k = max( ceil( S * T * (exp( (k * incrementKg) / (startWeightKg * C) ) - 1) ), week_(k-1) + 1 ), k = 1,2,...; weight_k = startWeightKg + k * incrementKg",
+      "params": {
+        "T": 6,
+        "C": 0.66,
+        "minGapWeeks": 1,
+        "horizonWeeks": 104
+      },
+      "scaleS": "S = sqrt(5 / strengthSessionsPerWeek) * (sessionLengthMin == 5 ? 1.15 : 1)",
+      "strengthSessionsPerWeek": {
+        "3": 3,
+        "4": 4,
+        "5": 4,
+        "6": 5,
+        "7": 5
+      },
+      "derivation": "Relative strength gain rate r(t) = (C/T) / (1 + t/T): ~11%/wk e1RM in week 1 (largely neural + under-loaded start), halving by week 6, ~2%/wk by week 24. Integrating gives cumulative gain G(t) = C * ln(1 + t/T); solve W0 * (1 + G(t)) >= W_k for t.",
+      "activeWeekDefinition": "calendar weeks (Mon-Sun) since start in which the user completed >= 50% of scheduled sessions; deload weeks count",
+      "sampleTables": {
+        "default (10kg, +2.5kg, 5 strength sessions/wk, 10 min)": [
+          {
+            "weightKg": 10,
+            "expectedWeek": 0
+          },
+          {
+            "weightKg": 12.5,
+            "expectedWeek": 3
+          },
+          {
+            "weightKg": 15,
+            "expectedWeek": 7
+          },
+          {
+            "weightKg": 17.5,
+            "expectedWeek": 13
+          },
+          {
+            "weightKg": 20,
+            "expectedWeek": 22
+          },
+          {
+            "weightKg": 22.5,
+            "expectedWeek": 34
+          },
+          {
+            "weightKg": 25,
+            "expectedWeek": 53
+          },
+          {
+            "weightKg": 27.5,
+            "expectedWeek": 80
+          }
+        ],
+        "3 days/wk, 5 min (10kg, +2.5kg)": [
+          {
+            "weightKg": 10,
+            "expectedWeek": 0
+          },
+          {
+            "weightKg": 12.5,
+            "expectedWeek": 5
+          },
+          {
+            "weightKg": 15,
+            "expectedWeek": 11
+          },
+          {
+            "weightKg": 17.5,
+            "expectedWeek": 19
+          },
+          {
+            "weightKg": 20,
+            "expectedWeek": 32
+          },
+          {
+            "weightKg": 22.5,
+            "expectedWeek": 51
+          },
+          {
+            "weightKg": 25,
+            "expectedWeek": 78
+          }
+        ],
+        "start 15kg, +2.5kg, 10 min": [
+          {
+            "weightKg": 15,
+            "expectedWeek": 0
+          },
+          {
+            "weightKg": 17.5,
+            "expectedWeek": 2
+          },
+          {
+            "weightKg": 20,
+            "expectedWeek": 4
+          },
+          {
+            "weightKg": 22.5,
+            "expectedWeek": 7
+          },
+          {
+            "weightKg": 25,
+            "expectedWeek": 11
+          },
+          {
+            "weightKg": 27.5,
+            "expectedWeek": 16
+          },
+          {
+            "weightKg": 30,
+            "expectedWeek": 22
+          },
+          {
+            "weightKg": 32.5,
+            "expectedWeek": 30
+          },
+          {
+            "weightKg": 35,
+            "expectedWeek": 40
+          },
+          {
+            "weightKg": 37.5,
+            "expectedWeek": 53
+          },
+          {
+            "weightKg": 40,
+            "expectedWeek": 69
+          },
+          {
+            "weightKg": 42.5,
+            "expectedWeek": 91
+          }
+        ],
+        "start 10kg, +2kg, 10 min": [
+          {
+            "weightKg": 10,
+            "expectedWeek": 0
+          },
+          {
+            "weightKg": 12,
+            "expectedWeek": 3
+          },
+          {
+            "weightKg": 14,
+            "expectedWeek": 5
+          },
+          {
+            "weightKg": 16,
+            "expectedWeek": 9
+          },
+          {
+            "weightKg": 18,
+            "expectedWeek": 15
+          },
+          {
+            "weightKg": 20,
+            "expectedWeek": 22
+          },
+          {
+            "weightKg": 22,
+            "expectedWeek": 31
+          },
+          {
+            "weightKg": 24,
+            "expectedWeek": 45
+          },
+          {
+            "weightKg": 26,
+            "expectedWeek": 62
+          },
+          {
+            "weightKg": 28,
+            "expectedWeek": 86
+          }
+        ]
+      }
+    }
+  },
+  "safety": {
+    "screening": "Show once (and in Settings): consult a doctor before starting if you have heart disease, chest pain on exertion, uncontrolled blood pressure, dizziness/fainting, recent surgery or injury, or are over 45 and inactive. All-out sprints are only unlocked after the Foundation block.",
+    "painRule": "Pain (sharp, joint, or > 3/10 that worsens during a set) = stop that exercise and use easierId. Muscle burn and mild next-day soreness are normal.",
+    "breathing": "Exhale on effort, never hold the breath through a whole set."
+  },
+  "exercises": [
+    {
+      "id": "db_floor_press",
+      "name": "Dumbbell Floor Press",
+      "groups": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "arms",
+          "shoulders"
+        ]
+      },
+      "pattern": "horizontal_push",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 1,
+      "anchor": true,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lie on mat, knees bent, feet flat",
+        "Elbows ~45 degrees from torso, upper arms touch floor lightly",
+        "Press up and slightly in, ribs down"
+      ],
+      "safety": "Floor limits range of motion, which is shoulder-friendly. Do not bounce elbows off the floor. Roll dumbbells onto thighs to sit up.",
+      "easierId": "pushup_knee",
+      "harderId": "db_floor_press_paused",
+      "estSetSec": 38
+    },
+    {
+      "id": "db_floor_press_paused",
+      "name": "Paused Dumbbell Floor Press",
+      "groups": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "arms",
+          "shoulders"
+        ]
+      },
+      "pattern": "horizontal_push",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 10
+      },
+      "secPerRep": 3.5,
+      "tempo": "1-2-2 (2s pause with elbows resting)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.9,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lower under control",
+        "Let elbows rest on floor for a full 2 seconds, stay tight",
+        "Drive up without kicking legs"
+      ],
+      "safety": "Keep shoulder blades pulled back and down during the pause.",
+      "easierId": "db_floor_press",
+      "harderId": null,
+      "estSetSec": 35
+    },
+    {
+      "id": "db_floor_fly",
+      "name": "Dumbbell Floor Fly",
+      "groups": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "pattern": "chest_fly",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 10,
+        "max": 14
+      },
+      "secPerRep": 2.8,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.5,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Soft bend in elbows, keep it fixed",
+        "Open arms wide until upper arms touch the floor",
+        "Squeeze chest to bring dumbbells together"
+      ],
+      "safety": "Floor stops the stretch before it stresses the shoulder. Keep weight light, never straighten elbows fully under load.",
+      "easierId": "pushup_knee",
+      "harderId": "db_floor_press_paused",
+      "estSetSec": 39
+    },
+    {
+      "id": "pushup_knee",
+      "name": "Knee Push-up",
+      "groups": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "arms",
+          "shoulders",
+          "core"
+        ]
+      },
+      "pattern": "horizontal_push",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 20
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "pushup",
+      "cues": [
+        "Straight line from knees to head",
+        "Hands just wider than shoulders",
+        "Chest to fist height from floor"
+      ],
+      "safety": "Keep hips in line, no sagging lower back.",
+      "easierId": null,
+      "harderId": "pushup",
+      "estSetSec": 40
+    },
+    {
+      "id": "pushup",
+      "name": "Push-up",
+      "groups": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "arms",
+          "shoulders",
+          "core"
+        ]
+      },
+      "pattern": "horizontal_push",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "pushup",
+      "cues": [
+        "Squeeze glutes, body like a plank",
+        "Elbows about 45 degrees",
+        "Full lockout, push the floor away"
+      ],
+      "safety": "Wrist discomfort: grip dumbbell handles (only if they cannot roll) or make fists.",
+      "easierId": "pushup_knee",
+      "harderId": "pushup_tempo",
+      "estSetSec": 38
+    },
+    {
+      "id": "pushup_tempo",
+      "name": "Tempo Push-up (3s down)",
+      "groups": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "arms",
+          "shoulders",
+          "core"
+        ]
+      },
+      "pattern": "horizontal_push",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 5,
+        "max": 10
+      },
+      "secPerRep": 4,
+      "tempo": "1-0-3 (3s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "pushup",
+      "cues": [
+        "Count three seconds on the way down",
+        "Touch chest lightly, no rest",
+        "Explode up"
+      ],
+      "safety": "Stop the set when hips start to sag.",
+      "easierId": "pushup",
+      "harderId": "pushup_archer",
+      "estSetSec": 40
+    },
+    {
+      "id": "pushup_archer",
+      "name": "Archer Push-up",
+      "groups": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "arms",
+          "shoulders",
+          "core"
+        ]
+      },
+      "pattern": "horizontal_push",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 4,
+        "max": 8
+      },
+      "secPerRep": 2.2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "pushup",
+      "cues": [
+        "Wide hands, shift weight to one side",
+        "Other arm stays nearly straight as support",
+        "Alternate sides each rep or do all one side then switch"
+      ],
+      "safety": "Advanced. Elbow or shoulder pain means go back to tempo push-ups.",
+      "easierId": "pushup_tempo",
+      "harderId": null,
+      "estSetSec": 38
+    },
+    {
+      "id": "db_bent_over_row",
+      "name": "Dumbbell Bent-over Row",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "arms",
+          "shoulders"
+        ]
+      },
+      "pattern": "horizontal_pull",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 1,
+      "anchor": true,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Hinge to ~45 degrees, flat back, soft knees",
+        "Pull elbows toward hip pockets",
+        "Pause and squeeze shoulder blades at the top"
+      ],
+      "safety": "Neutral spine throughout. If your lower back fatigues before your upper back, switch to the Tripod Row.",
+      "easierId": "db_tripod_row",
+      "harderId": "db_bent_over_row_paused",
+      "estSetSec": 38
+    },
+    {
+      "id": "db_bent_over_row_paused",
+      "name": "Paused Bent-over Row",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "arms",
+          "shoulders"
+        ]
+      },
+      "pattern": "horizontal_pull",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 10
+      },
+      "secPerRep": 3.5,
+      "tempo": "1-2-2 (2s hold at top)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.9,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Same set-up as the bent-over row",
+        "Hold 2 seconds with elbows high",
+        "Lower slowly"
+      ],
+      "safety": "Keep the torso still; no jerking.",
+      "easierId": "db_bent_over_row",
+      "harderId": null,
+      "estSetSec": 35
+    },
+    {
+      "id": "db_tripod_row",
+      "name": "Tripod Single-arm Row",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "arms",
+          "core"
+        ]
+      },
+      "pattern": "horizontal_pull",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 1.2,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Split stance, free hand braced on front thigh",
+        "Pull the dumbbell to your hip, not your chest",
+        "Do not rotate the torso open"
+      ],
+      "safety": "Supported hand off-loads the lower back, the best row for anyone with back sensitivity.",
+      "easierId": null,
+      "harderId": "db_bent_over_row",
+      "estSetSec": 39
+    },
+    {
+      "id": "db_pullover",
+      "name": "Dumbbell Floor Pullover",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "chest",
+          "core"
+        ]
+      },
+      "pattern": "vertical_pull",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 10,
+        "max": 15
+      },
+      "secPerRep": 2.6,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 1,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lie on mat, hold one dumbbell with both hands over chest",
+        "Lower behind head with slightly bent elbows until arms near floor",
+        "Pull back over chest using lats, keep ribs down"
+      ],
+      "safety": "Stop short of any pinching at the front of the shoulder. Keep lower back on the mat.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 39
+    },
+    {
+      "id": "db_reverse_fly",
+      "name": "Bent-over Reverse Fly",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "pattern": "rear_delt",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 10,
+        "max": 20
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.35,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Hinge forward, chest proud, slight elbow bend",
+        "Lead with the pinkies, arms out wide",
+        "Squeeze between shoulder blades, no shrugging"
+      ],
+      "safety": "Light weight, strict form; the anti-desk-posture exercise. Rest the forehead in mind, not on anything.",
+      "easierId": "prone_ytw",
+      "harderId": null,
+      "estSetSec": 40
+    },
+    {
+      "id": "prone_ytw",
+      "name": "Prone Y-T-W Raise",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "pattern": "rear_delt",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "durationSec": {
+        "min": 30,
+        "max": 40
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lie face down, forehead on a folded towel or hands",
+        "Lift arms into Y, then T, then W shapes, 2s holds",
+        "Thumbs up, shoulder blades down and back"
+      ],
+      "safety": "Low-load postural exercise, safe for almost everyone. Keep neck long.",
+      "easierId": null,
+      "harderId": "db_reverse_fly",
+      "estSetSec": 40
+    },
+    {
+      "id": "db_overhead_press",
+      "name": "Standing Dumbbell Overhead Press",
+      "groups": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": [
+          "arms",
+          "core"
+        ]
+      },
+      "pattern": "vertical_push",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.8,
+      "anchor": true,
+      "flexEligible": true,
+      "failureSafe": false,
+      "ladder": null,
+      "cues": [
+        "Squeeze glutes and brace, ribs down",
+        "Press up and slightly back so biceps end near ears",
+        "Lower to chin height"
+      ],
+      "safety": "Do not lean back to finish reps; stop 1 rep short instead. Shoulder pain: use the Half-kneeling Press.",
+      "easierId": "db_half_kneeling_press",
+      "harderId": "db_arnold_press",
+      "estSetSec": 38
+    },
+    {
+      "id": "db_half_kneeling_press",
+      "name": "Half-kneeling Single-arm Press",
+      "groups": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": [
+          "core",
+          "arms"
+        ]
+      },
+      "pattern": "vertical_push",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 0.9,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Kneel on mat, press with the arm on the same side as the down knee",
+        "Squeeze glute of the down leg (stretches the hip flexor)",
+        "Press in a slight arc, palm can rotate"
+      ],
+      "safety": "Shoulder-friendly press variation; also opens the hip flexor of desk sitters.",
+      "easierId": null,
+      "harderId": "db_overhead_press",
+      "estSetSec": 39
+    },
+    {
+      "id": "db_arnold_press",
+      "name": "Arnold Press",
+      "groups": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": [
+          "arms"
+        ]
+      },
+      "pattern": "vertical_push",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 12
+      },
+      "secPerRep": 3,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.7,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": false,
+      "ladder": null,
+      "cues": [
+        "Start palms facing you at chin height",
+        "Rotate palms forward as you press",
+        "Reverse the rotation on the way down"
+      ],
+      "safety": "Skip if the rotation causes shoulder pain.",
+      "easierId": "db_overhead_press",
+      "harderId": null,
+      "estSetSec": 36
+    },
+    {
+      "id": "db_lateral_raise",
+      "name": "Dumbbell Lateral Raise",
+      "groups": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": []
+      },
+      "pattern": "lateral_raise",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 10,
+        "max": 20
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.35,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Slight forward lean, soft elbows",
+        "Raise out to the sides to shoulder height, lead with elbows",
+        "Lower slowly, no swinging"
+      ],
+      "safety": "Do not raise above shoulder height or shrug. Light weights are normal here.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 40
+    },
+    {
+      "id": "pike_pushup",
+      "name": "Pike Push-up",
+      "groups": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": [
+          "arms"
+        ]
+      },
+      "pattern": "vertical_push",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 5,
+        "max": 12
+      },
+      "secPerRep": 2.8,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Hips high, body in an upside-down V",
+        "Lower head toward the floor in front of hands",
+        "Push back up through the shoulders"
+      ],
+      "safety": "Control the descent; head should never hit the floor. Avoid with high blood pressure or glaucoma (inverted position).",
+      "easierId": "db_overhead_press",
+      "harderId": null,
+      "estSetSec": 34
+    },
+    {
+      "id": "db_curl",
+      "name": "Dumbbell Biceps Curl",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": []
+      },
+      "pattern": "elbow_flexion",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.7,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Elbows pinned to your sides",
+        "Curl up, turn pinkies slightly in at the top",
+        "Lower all the way in 2 seconds"
+      ],
+      "safety": "No swinging the torso; if you need momentum the weight is too heavy.",
+      "easierId": null,
+      "harderId": "db_curl_slow",
+      "estSetSec": 38
+    },
+    {
+      "id": "db_curl_slow",
+      "name": "Slow-eccentric Curl",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": []
+      },
+      "pattern": "elbow_flexion",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 10
+      },
+      "secPerRep": 4,
+      "tempo": "1-0-3 (3s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.6,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Curl up normally",
+        "Lower for a slow 3-count",
+        "Full elbow extension at the bottom"
+      ],
+      "safety": "Expect more soreness the first week; that is normal and fades.",
+      "easierId": "db_curl",
+      "harderId": null,
+      "estSetSec": 40
+    },
+    {
+      "id": "db_hammer_curl",
+      "name": "Hammer Curl",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": []
+      },
+      "pattern": "elbow_flexion",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.8,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Palms face each other throughout",
+        "Elbows stay at your sides",
+        "Squeeze at the top, lower slowly"
+      ],
+      "safety": "Good option if regular curls irritate the wrist or elbow.",
+      "easierId": null,
+      "harderId": "db_curl_slow",
+      "estSetSec": 38
+    },
+    {
+      "id": "db_overhead_triceps_ext",
+      "name": "Overhead Triceps Extension",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": []
+      },
+      "pattern": "elbow_extension",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 0.9,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Hold one dumbbell with both hands overhead",
+        "Lower behind head, elbows pointing forward",
+        "Extend fully, ribs down (do not arch)"
+      ],
+      "safety": "Keep the weight under control behind the head. Elbow pain: switch to Floor Skull Crusher.",
+      "easierId": "db_floor_skull_crusher",
+      "harderId": null,
+      "estSetSec": 38
+    },
+    {
+      "id": "db_floor_skull_crusher",
+      "name": "Floor Skull Crusher",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": []
+      },
+      "pattern": "elbow_extension",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.5,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lie on mat, arms vertical, palms facing each other",
+        "Bend only at the elbows, lower beside the ears",
+        "Extend back up, upper arms still"
+      ],
+      "safety": "Lower slowly beside (not onto) your head.",
+      "easierId": null,
+      "harderId": "db_overhead_triceps_ext",
+      "estSetSec": 38
+    },
+    {
+      "id": "pushup_close_grip",
+      "name": "Close-grip Push-up",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": [
+          "chest",
+          "shoulders",
+          "core"
+        ]
+      },
+      "pattern": "elbow_extension",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 5,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Hands under shoulders",
+        "Elbows brush the ribs on the way down",
+        "Body in one straight line"
+      ],
+      "safety": "Use knees on the mat if you cannot get 5 good reps.",
+      "easierId": "pushup_knee",
+      "harderId": null,
+      "estSetSec": 38
+    },
+    {
+      "id": "db_close_grip_floor_press",
+      "name": "Close-grip Floor Press",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": [
+          "chest"
+        ]
+      },
+      "pattern": "elbow_extension",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.9,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Palms facing each other, dumbbells touching",
+        "Elbows tucked to the sides",
+        "Press straight up, lock out"
+      ],
+      "safety": "Shoulder-friendly triceps builder; do not flare elbows.",
+      "easierId": "pushup_close_grip",
+      "harderId": null,
+      "estSetSec": 38
+    },
+    {
+      "id": "db_goblet_squat",
+      "name": "Goblet Squat",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "squat",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.6,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 1.6,
+      "anchor": true,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Hold one dumbbell vertically at the chest",
+        "Sit between your heels, knees track over toes",
+        "Stand tall, squeeze glutes at the top"
+      ],
+      "safety": "Heels stay down. Depth only as deep as you can keep a neutral back.",
+      "easierId": "bw_squat",
+      "harderId": "db_split_squat",
+      "estSetSec": 39
+    },
+    {
+      "id": "bw_squat",
+      "name": "Bodyweight Squat",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "squat",
+      "equipment": [
+        "bodyweight"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main",
+        "warmup"
+      ],
+      "reps": {
+        "min": 10,
+        "max": 20
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Feet shoulder-width, arms forward for balance",
+        "Sit down and back, chest up",
+        "Drive through the whole foot"
+      ],
+      "safety": "Knee pain: reduce depth. Use as a warm-up rehearsal.",
+      "easierId": null,
+      "harderId": "db_goblet_squat",
+      "estSetSec": 40
+    },
+    {
+      "id": "db_split_squat",
+      "name": "Dumbbell Split Squat",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "lunge",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.9,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Long stance, feet hip-width apart (on rails, not a tightrope)",
+        "Drop the back knee straight down toward the mat",
+        "Front foot does the work, torso tall"
+      ],
+      "safety": "Put a folded mat under the back knee. Hold the dumbbells at your sides.",
+      "easierId": "db_goblet_squat",
+      "harderId": "db_reverse_lunge",
+      "estSetSec": 39
+    },
+    {
+      "id": "db_reverse_lunge",
+      "name": "Dumbbell Reverse Lunge",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "lunge",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 0.9,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Step back, drop back knee toward floor",
+        "Front shin stays fairly vertical",
+        "Push through the front heel to return; alternate legs"
+      ],
+      "safety": "Easier on knees than forward lunges. Use lighter weight or none if balance is an issue.",
+      "easierId": "db_split_squat",
+      "harderId": null,
+      "estSetSec": 39
+    },
+    {
+      "id": "db_rdl",
+      "name": "Dumbbell Romanian Deadlift",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "back",
+          "core"
+        ]
+      },
+      "pattern": "hinge",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.6,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 1.5,
+      "anchor": true,
+      "flexEligible": true,
+      "failureSafe": false,
+      "ladder": null,
+      "cues": [
+        "Soft knees, push hips back like closing a car door with your butt",
+        "Dumbbells slide down the thighs, flat back",
+        "Stop when you feel a hamstring stretch, stand by squeezing glutes"
+      ],
+      "safety": "Never round the lower back to reach lower. Keep 1-2 reps in reserve every set. Lower back pain: use the Dumbbell Glute Bridge instead.",
+      "easierId": "db_glute_bridge",
+      "harderId": "db_single_leg_rdl",
+      "estSetSec": 39
+    },
+    {
+      "id": "db_single_leg_rdl",
+      "name": "Single-leg Romanian Deadlift",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "back",
+          "core"
+        ]
+      },
+      "pattern": "hinge",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 1,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": false,
+      "ladder": null,
+      "cues": [
+        "Hold dumbbell in the hand opposite the standing leg",
+        "Hinge forward as the free leg reaches back, hips square",
+        "Stand up by driving the standing heel into the floor"
+      ],
+      "safety": "Touch a wall or chair with the free hand for balance if needed.",
+      "easierId": "db_rdl",
+      "harderId": null,
+      "estSetSec": 39
+    },
+    {
+      "id": "db_glute_bridge",
+      "name": "Dumbbell Glute Bridge",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "hip_extension",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 10,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 1.6,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lie on mat, dumbbell resting across the hip crease",
+        "Tuck the pelvis slightly, drive through heels",
+        "Squeeze glutes 1s at the top, ribs down"
+      ],
+      "safety": "Push through glutes, not by arching the lower back. Pad the dumbbell with a towel.",
+      "easierId": "glute_bridge_bw",
+      "harderId": "db_rdl",
+      "estSetSec": 38
+    },
+    {
+      "id": "glute_bridge_bw",
+      "name": "Glute Bridge",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "hip_extension",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main",
+        "warmup"
+      ],
+      "reps": {
+        "min": 10,
+        "max": 20
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "bridge",
+      "cues": [
+        "Feet flat, hip-width apart",
+        "Lift hips until knees, hips and shoulders line up",
+        "Squeeze glutes at the top"
+      ],
+      "safety": "Great activation for desk sitters whose glutes switch off.",
+      "easierId": null,
+      "harderId": "single_leg_glute_bridge",
+      "estSetSec": 40
+    },
+    {
+      "id": "single_leg_glute_bridge",
+      "name": "Single-leg Glute Bridge",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "hip_extension",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "bridge",
+      "cues": [
+        "One foot planted, other knee pulled to chest or leg straight",
+        "Drive the planted heel down, hips level",
+        "Pause at the top"
+      ],
+      "safety": "Hamstring cramping: move the foot closer to the hips.",
+      "easierId": "glute_bridge_bw",
+      "harderId": "db_glute_bridge",
+      "estSetSec": 39
+    },
+    {
+      "id": "db_calf_raise",
+      "name": "Dumbbell Calf Raise",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "calf",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 12,
+        "max": 20
+      },
+      "secPerRep": 1.8,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "pair",
+      "weightMultiplier": 1,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Stand tall, dumbbells at sides",
+        "Rise high onto the balls of the feet, pause",
+        "Lower fully, heels to floor"
+      ],
+      "safety": "Hold a wall with one hand (put a dumbbell down) if balance is poor.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 36
+    },
+    {
+      "id": "dead_bug",
+      "name": "Dead Bug",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": []
+      },
+      "pattern": "anti_extension",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main",
+        "cooldown"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "anti_extension",
+      "cues": [
+        "Lower back pressed into the mat",
+        "Extend opposite arm and leg slowly, exhale",
+        "Return and switch sides"
+      ],
+      "safety": "If the lower back lifts off the mat, shorten the range.",
+      "easierId": null,
+      "harderId": "db_dead_bug",
+      "estSetSec": 39
+    },
+    {
+      "id": "db_dead_bug",
+      "name": "Weighted Dead Bug",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": []
+      },
+      "pattern": "anti_extension",
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 0.4,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "anti_extension",
+      "cues": [
+        "Hold one dumbbell above chest with both hands",
+        "Extend legs alternately, back flat",
+        "Exhale fully on each reach"
+      ],
+      "safety": "Keep the dumbbell over the shoulders, never over the face unsupported.",
+      "easierId": "dead_bug",
+      "harderId": "hollow_hold",
+      "estSetSec": 39
+    },
+    {
+      "id": "hollow_hold",
+      "name": "Hollow Body Hold",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": []
+      },
+      "pattern": "anti_extension",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "durationSec": {
+        "min": 15,
+        "max": 35
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "anti_extension",
+      "cues": [
+        "Lower back glued to the mat",
+        "Lift shoulders and legs, arms reach past ears",
+        "Bend knees to make it easier"
+      ],
+      "safety": "Stop as soon as the lower back lifts.",
+      "easierId": "db_dead_bug",
+      "harderId": null,
+      "estSetSec": 35
+    },
+    {
+      "id": "plank",
+      "name": "Front Plank",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "pattern": "anti_extension",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 40
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "plank",
+      "cues": [
+        "Forearms under shoulders",
+        "Squeeze glutes and quads, tuck pelvis slightly",
+        "Breathe behind the brace"
+      ],
+      "safety": "Quality over duration. End the set when hips sag.",
+      "easierId": "dead_bug",
+      "harderId": "plank_shoulder_tap",
+      "estSetSec": 40
+    },
+    {
+      "id": "plank_shoulder_tap",
+      "name": "Plank Shoulder Tap",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "pattern": "anti_rotation",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 10,
+        "max": 20
+      },
+      "secPerRep": 1.8,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": "plank",
+      "cues": [
+        "High plank, feet a little wider than hips",
+        "Tap opposite shoulder without rocking hips",
+        "Slow and controlled"
+      ],
+      "safety": "Widen the feet if the hips sway.",
+      "easierId": "plank",
+      "harderId": null,
+      "estSetSec": 36
+    },
+    {
+      "id": "side_plank",
+      "name": "Side Plank",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": []
+      },
+      "pattern": "anti_lateral",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "durationSec": {
+        "min": 10,
+        "max": 18
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Elbow under shoulder, body straight",
+        "Push hip up and slightly forward",
+        "Knees down to make it easier"
+      ],
+      "safety": "Shoulder discomfort: check the elbow is directly under the shoulder.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 39
+    },
+    {
+      "id": "bird_dog",
+      "name": "Bird Dog",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": [
+          "back"
+        ]
+      },
+      "pattern": "anti_rotation",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main",
+        "cooldown"
+      ],
+      "reps": {
+        "min": 5,
+        "max": 8
+      },
+      "secPerRep": 2.2,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Hands under shoulders, knees under hips",
+        "Reach opposite arm and leg long, 2s hold",
+        "Keep a cup of water balanced on your back"
+      ],
+      "safety": "One of the safest spine-stability exercises (McGill). Move slowly.",
+      "easierId": null,
+      "harderId": "dead_bug",
+      "estSetSec": 38
+    },
+    {
+      "id": "reverse_crunch",
+      "name": "Reverse Crunch",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": []
+      },
+      "pattern": "flexion",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 15
+      },
+      "secPerRep": 2.5,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Knees bent 90 degrees above hips",
+        "Curl hips off the mat toward ribs",
+        "Lower slowly, no swinging"
+      ],
+      "safety": "Small range is fine. Stop if it irritates the lower back.",
+      "easierId": "dead_bug",
+      "harderId": null,
+      "estSetSec": 38
+    },
+    {
+      "id": "db_suitcase_march",
+      "name": "Suitcase March",
+      "groups": {
+        "primary": [
+          "core"
+        ],
+        "secondary": [
+          "legs",
+          "back"
+        ]
+      },
+      "pattern": "anti_lateral",
+      "equipment": [
+        "dumbbells"
+      ],
+      "type": "time",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "durationSec": {
+        "min": 15,
+        "max": 18
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": true,
+      "loadMode": "single",
+      "weightMultiplier": 1.6,
+      "anchor": false,
+      "flexEligible": true,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "One heavy dumbbell in one hand, stand tall",
+        "March on the spot, knees to hip height",
+        "Do not lean toward the weight"
+      ],
+      "safety": "Shoulders level, set the dumbbell down by squatting, not bending sideways.",
+      "easierId": "side_plank",
+      "harderId": null,
+      "estSetSec": 39
+    },
+    {
+      "id": "cat_cow",
+      "name": "Cat-Cow",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": []
+      },
+      "pattern": "mobility",
+      "equipment": [
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "warmup",
+        "mobility"
+      ],
+      "durationSec": {
+        "min": 15,
+        "max": 45
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "On hands and knees",
+        "Round the spine up as you exhale, arch gently as you inhale",
+        "Move one vertebra at a time"
+      ],
+      "safety": "Pain-free range only.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 45
+    },
+    {
+      "id": "thoracic_open_book",
+      "name": "Thoracic Open Book",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": []
+      },
+      "pattern": "mobility",
+      "equipment": [
+        "mat"
+      ],
+      "type": "time",
+      "perSide": true,
+      "roles": [
+        "warmup",
+        "mobility",
+        "cooldown"
+      ],
+      "durationSec": {
+        "min": 10,
+        "max": 30
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lie on your side, knees bent to 90 degrees and stacked",
+        "Open the top arm across like a book, follow with your eyes",
+        "Exhale and let the shoulder sink toward the floor"
+      ],
+      "safety": "Keep knees together so the rotation comes from the upper back.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 63
+    },
+    {
+      "id": "worlds_greatest_stretch",
+      "name": "World's Greatest Stretch",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "back"
+        ]
+      },
+      "pattern": "mobility",
+      "equipment": [
+        "mat"
+      ],
+      "type": "time",
+      "perSide": true,
+      "roles": [
+        "warmup",
+        "mobility",
+        "cooldown"
+      ],
+      "durationSec": {
+        "min": 10,
+        "max": 30
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lunge forward, back knee down on mat",
+        "Same-side elbow drops toward the front instep",
+        "Rotate and reach that arm to the ceiling"
+      ],
+      "safety": "Hits hip flexors and the upper back, the two areas desks stiffen most.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 63
+    },
+    {
+      "id": "hip_flexor_stretch",
+      "name": "Half-kneeling Hip Flexor Stretch",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "mobility",
+      "equipment": [
+        "mat"
+      ],
+      "type": "time",
+      "perSide": true,
+      "roles": [
+        "mobility",
+        "cooldown"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 45
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Half-kneel, back knee on mat",
+        "Tuck pelvis and squeeze the back glute",
+        "Shift forward slightly until you feel the front of the hip"
+      ],
+      "safety": "Do not arch the lower back to go further; the tuck is the stretch.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 93
+    },
+    {
+      "id": "ninety_ninety",
+      "name": "90/90 Hip Switch",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "mobility",
+      "equipment": [
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "warmup",
+        "mobility"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 45
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Sit with both knees bent 90 degrees, one in front one to the side",
+        "Rotate both knees to the other side",
+        "Use hands behind you for support"
+      ],
+      "safety": "Move slowly; hips should feel a stretch, knees never pain.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 45
+    },
+    {
+      "id": "childs_pose",
+      "name": "Child's Pose with Reach",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": []
+      },
+      "pattern": "mobility",
+      "equipment": [
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "mobility",
+        "cooldown"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 45
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Knees wide, sit hips back to heels",
+        "Walk hands forward, then to one side for a lat stretch",
+        "Slow nasal breathing"
+      ],
+      "safety": "Place a pillow under the hips if knees complain.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 45
+    },
+    {
+      "id": "scap_pushup",
+      "name": "Scapular Push-up",
+      "groups": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": [
+          "back"
+        ]
+      },
+      "pattern": "mobility",
+      "equipment": [
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "warmup"
+      ],
+      "durationSec": {
+        "min": 15,
+        "max": 20
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "High plank or knees",
+        "Let chest sink between shoulder blades, then push the floor away",
+        "Arms stay straight"
+      ],
+      "safety": "Rehearsal for pressing, wakes up shoulder-blade muscles.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 20
+    },
+    {
+      "id": "arm_circles",
+      "name": "Arm Circles + Chin Tucks",
+      "groups": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": []
+      },
+      "pattern": "mobility",
+      "equipment": [
+        "bodyweight"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "warmup"
+      ],
+      "durationSec": {
+        "min": 15,
+        "max": 20
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Big slow arm circles forwards then backwards",
+        "Every few circles draw the chin straight back (double chin)",
+        "Stand tall"
+      ],
+      "safety": "Counters forward-head posture from screens.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 20
+    },
+    {
+      "id": "bike_easy",
+      "name": "Easy Spin",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bike"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "bike"
+      ],
+      "durationSec": {
+        "min": 30,
+        "max": 300
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Light resistance, RPE 3/10",
+        "Cadence 80-90 rpm",
+        "Relaxed shoulders"
+      ],
+      "safety": "Use for warm-up and recovery between efforts.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 300
+    },
+    {
+      "id": "bike_zone2",
+      "name": "Zone 2 Ride",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bike"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "bike"
+      ],
+      "durationSec": {
+        "min": 120,
+        "max": 600
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Conversational pace: you can speak in full sentences",
+        "RPE 4-5/10, nose breathing possible",
+        "Steady cadence"
+      ],
+      "safety": "Safe for almost everyone, including recovery days.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 600
+    },
+    {
+      "id": "bike_hard_interval",
+      "name": "Hard Interval",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bike"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "bike"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 30
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Add resistance, RPE 7-8/10",
+        "Strong but sustainable",
+        "Stay seated, smooth pedalling"
+      ],
+      "safety": "Foundation-block intensity. Stop if dizzy or chest discomfort.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 30
+    },
+    {
+      "id": "bike_sprint",
+      "name": "All-out Sprint",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bike"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "bike"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 20
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Heavy resistance, maximal effort for 20s",
+        "Seated, drive hard through the pedals",
+        "Keep breathing, do not hold your breath"
+      ],
+      "safety": "Only after the Foundation block. Not for anyone with known heart disease, uncontrolled blood pressure or chest pain on exertion (see screening note).",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 20
+    }
+  ]
+}

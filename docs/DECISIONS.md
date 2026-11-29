@@ -6,3 +6,9 @@
 3. **Today's weight override** - Defer to physio spec (see PROGRAM_SPEC.md). Default PM position: a session at a lower weight is logged but never counts toward progression readiness.
 4. **Training days** - 3-7 per week (physio confirms). No optional mobility on rest days in v1 (backlog).
 5. **Program timeline length** - Defer to physio spec.
+
+## Physio spec follow-ups
+6. **Today's weight override** - Supported as "today only" lower weight in the player. Logged, but excluded from progression readiness (PM position stands).
+7. **Max dumbbell weight** - Add optional Settings field "Max dumbbell weight", default 24 kg (common adjustable set). Suggested weights are capped; cap rule per PROGRAM_SPEC.
+8. **Health & safety note** - Shown once as a dismissible card on Today; permanently available in Settings > About & safety.
+9. **Chart timeline length** - Progress chart shows the expected timeline out to 26 weeks or 4 weeks past the user's current week, whichever is larger. Phase names per physio (Foundation / Build / Intensify).
