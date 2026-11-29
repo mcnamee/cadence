@@ -23,3 +23,20 @@ Priority: P1 = next, P2 = soon, P3 = later.
 - P3 Manual light/dark theme toggle
 - P3 Optional mobility sessions on rest days
 - P3 Equipment profiles (e.g. travel mode: bodyweight only)
+
+## From v1 design review (P2 polish - see DESIGN_REVIEW.md)
+- P2 Progress chart: sensible Y ticks incl. current weight, "Today" label, thicker "You" line + area fill
+- P2 Dumbbell icon on Today hero (replace bolt)
+- P2 Copy fixes: Program footer, duplicate week label, "Get ready" when first step is bodyweight
+- P2 Grouped lists inside sheets/completion need contrast (bg-surface-2)
+- P2 Done-for-today icon double ring
+- P2 `inert` player content behind sheets (accessibility)
+- P2 Undo toast overlaps "Up next"
+- P2 Last-8-weeks grid labels + today outline
+- P2 Progress empty-state CTA should start the player directly
+
+## From v1 engineering (known gaps)
+- P1 Reactive deload ("Take a lighter week now") and auto lighter week after 14+ day break
+- P2 Reset timeline offset after weight increase
+- P2 Sheet exit animations
+- P1 Real-device QA on installed iOS PWA: Wake Lock, status bar, audio over music, offline install, Dynamic Type extremes

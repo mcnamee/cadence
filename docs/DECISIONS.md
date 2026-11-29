@@ -12,3 +12,9 @@
 7. **Max dumbbell weight** - Add optional Settings field "Max dumbbell weight", default 24 kg (common adjustable set). Suggested weights are capped; cap rule per PROGRAM_SPEC.
 8. **Health & safety note** - Shown once as a dismissible card on Today; permanently available in Settings > About & safety.
 9. **Chart timeline length** - Progress chart shows the expected timeline out to 26 weeks or 4 weeks past the user's current week, whichever is larger. Phase names per physio (Foundation / Build / Intensify).
+
+## Design review (DESIGN_REVIEW.md)
+10. **Release gate** - All P0 and P1 must be fixed before release. P2 items go to BACKLOG.
+11. **Rep logging default** - Pre-fill with last session's reps for that exercise at the same weight, else the bottom of the rep range. Never the top. (Conservative = safe; prevents unearned progression.)
+12. **Rest-day optional mobility** - Remove for v1 per Decision 4 (backlog P3).
+13. **Today's weight** - Lower only, per Decision 6.

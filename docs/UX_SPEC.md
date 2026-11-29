@@ -998,14 +998,16 @@ States:
 │        (− 15s)      (+ 15s)          │ grey secondary pills h-11
 │                                      │
 │ ┌──────────────────────────────────┐ │
-│ │ Reps you did     [ − ]  10  [ + ]│ │ ← log while resting; prefilled with target (top of range)
+│ │ Reps you did     [ − ]  10  [ + ]│ │ ← log while resting; prefilled conservatively (see below)
 │ └──────────────────────────────────┘ │
 │ Next: Goblet squat · Set 3 of 3      │ subhead label-2
 │ (⏮)  [        Skip rest        ]  (⏭)│
 └──────────────────────────────────────┘
 ```
 - Rest length from program. Auto-advances to the next set screen when it hits 0 (end tone).
-- **Rep logger** appears only after a reps-based set. Prefill: target reps (top of range if a range). Big stepper
+- **Rep logger** appears only after a reps-based set. Prefill (amended after design review): the reps logged for the
+  same exercise and set last session, else the **bottom** of the range. Never the top: progression fires at the top of
+  the range, so an untouched default must not count as hitting it. Big stepper
   (each button `size-[56px] rounded-full bg-fill-3`, value `text-title-1 font-rounded`). This makes logging
   zero-cost: the rest period is dead time anyway. Values are editable again on the completion screen.
 - After a timed set, the logger shows "Held 0:30" (or actual time if "Done early") – read-only.
@@ -1383,7 +1385,7 @@ iOS current and current−1, Safari tab **and** installed Home Screen app, light
 - [ ] Rest auto-advances; timed sets auto-count after Start, auto-advance at 0; intervals chain with labels.
 - [ ] Tones at 3-2-1 and end; music/podcast keeps playing (ambient); silent switch respected; sounds off setting works.
 - [ ] Done set / Back / Skip / Undo / Pause / Resume / Restart / End early all behave per spec; End with 0 sets discards.
-- [ ] Rep logging during rest prefilled with target; editable on completion.
+- [ ] Rep logging during rest prefilled with last time's reps (else bottom of range), visible without scrolling; editable on completion.
 - [ ] Completion: overall feel applies to all exercises; per-exercise override works; Save → Today completed;
       progression sheet appears when flagged.
 - [ ] Kill the app mid-session → reopen → Resume restores exact position.
