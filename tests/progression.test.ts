@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applySessionToProgress, classifyExposure, evaluateWeight, returnAfterBreak } from '../src/engine/progression';
-import { emptyProgress } from '../src/engine/session';
+import { emptyProgress, type ProgressState } from '../src/engine/session';
 import { expectedTimeline, nextPointAbove, recommendedAtWeek, timelineStatus } from '../src/engine/timeline';
 import { program } from '../src/engine/program';
 import { exLog, log, missAnchor, okAnchor, rated, settings, topAnchor } from './helpers';
@@ -126,11 +126,10 @@ describe('per-exercise progression', () => {
     expect(q.offsets.db_curl).toBe(-1);
   });
   it('offset already at +2 swaps to the harder variation; at -2 to the easier', () => {
-    const up = { ...emptyProgress(), offsets: { db_curl: 2 } };
-    let p = up;
+    let p: ProgressState = { ...emptyProgress(), offsets: { db_curl: 2 } };
     for (let i = 0; i < 3; i++) p = applySessionToProgress(p, sess(curl(15))).progress;
     expect(p.swaps.db_curl).toBe('db_curl_slow');
-    let q = { ...emptyProgress(), offsets: { db_overhead_triceps_ext: -2 } };
+    let q: ProgressState = { ...emptyProgress(), offsets: { db_overhead_triceps_ext: -2 } };
     for (let i = 0; i < 2; i++) q = applySessionToProgress(q, sess(curl(5, { exerciseId: 'db_overhead_triceps_ext' }))).progress;
     expect(q.swaps.db_overhead_triceps_ext).toBe('db_floor_skull_crusher');
   });
