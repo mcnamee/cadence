@@ -87,7 +87,7 @@ function lastCounted(logs: SessionLog[]): string | null {
   return c.length ? c[c.length - 1].templateId : null;
 }
 
-export type DayStatus = 'done' | 'partial' | 'today' | 'missed' | 'rest' | 'upcoming';
+export type DayStatus = 'done' | 'partial' | 'today' | 'missed' | 'rest' | 'upcoming' | 'before';
 export interface WeekDay {
   key: string;
   weekday: number;
@@ -112,8 +112,7 @@ export function buildWeek(logs: SessionLog[], settings: Settings, todayKey: stri
     else if (!scheduled) status = 'rest';
     else if (key === todayKey) status = 'today';
     else if (key > todayKey) status = 'upcoming';
-    else status = firstKey && key >= firstKey ? 'missed' : 'upcoming';
-    if (status === 'upcoming' && key < todayKey) status = 'rest'; // before the user started: neutral
+    else status = firstKey && key >= firstKey ? 'missed' : 'before'; // before the user started: neutral
     days.push({ key, weekday: i, status, log, scheduled, templateId: log ? log.templateId : projected.get(key) ?? null });
   }
   return days;

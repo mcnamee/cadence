@@ -1,7 +1,7 @@
 /* Cadence service worker: precaches the app shell, serves cache-first, works offline.
-   __VERSION__ and __ASSETS__ are filled in at build time (see vite.config.ts). */
-const CACHE = 'cadence-__VERSION__';
-const ASSETS = __ASSETS__;
+   The cache name and asset list below are filled in at build time (see vite.config.ts). */
+const CACHE = 'cadence-__CADENCE_VERSION__';
+const ASSETS = '__CADENCE_ASSETS__';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

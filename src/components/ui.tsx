@@ -92,7 +92,7 @@ export function Row({
         </div>
       ) : (
         <>
-          {label !== undefined && <span className={cx('text-body', centered ? 'flex-1 text-center' : 'min-w-0 flex-1', destructive && 'text-danger')}>{label}</span>}
+          {label !== undefined && <span className={cx('text-body', centered ? 'flex-1 text-center' : 'min-w-0 flex-1 whitespace-nowrap', destructive && 'text-danger')}>{label}</span>}
           {value !== undefined && <span className="text-body text-label-2">{value}</span>}
           {children}
         </>

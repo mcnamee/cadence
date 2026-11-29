@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { diffDays, formatClock, formatDuration, formatEyebrow, WEEKDAYS_LONG, weekdayIndex } from '../engine/dates';
 import { formatKg } from '../engine/weights';
 import { countsAsSession } from '../engine/log';
@@ -21,6 +21,16 @@ import { InstallSheet } from './InstallSheet';
 import { useData } from './DataFlows';
 
 const DAY = 86_400_000;
+
+function useShortViewport(): boolean {
+  const [short, setShort] = useState(() => typeof window !== 'undefined' && window.innerHeight < 720);
+  useEffect(() => {
+    const on = () => setShort(window.innerHeight < 720);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return short;
+}
 
 function Dismiss({ onClick, label = 'Dismiss' }: { onClick: () => void; label?: string }) {
   return (
@@ -46,6 +56,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
   const [installOpen, setInstallOpen] = useState(false);
   const [aboutSafety, setAboutSafety] = useState(false);
   const [override, setOverrideKg] = useState<number | null>(null);
+  const short = useShortViewport();
 
   const session: GeneratedSession = d.session;
   const { eyebrow, title } = templateTitle(session.templateId);
@@ -69,7 +80,8 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
   if (showBackup) cards.push('backup');
   if (showInstall && cards.length < 2) cards.unshift('install');
   const visible = cards.slice(0, 2);
-  const compact = visible.length > 1;
+  // On short screens (iPhone SE) two overlay cards shrink to one line so Start stays above the fold.
+  const compact = visible.length > 1 && short;
 
   const [begin, sprintAlert] = useStartSession(openPlayer);
   const tryStart = (bonus = false) => { begin(session, bonus, override); setOverrideKg(null); setOverview(false); };
@@ -82,9 +94,9 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
     switch (c) {
       case 'install':
         return (
-          <Card key={c} className="mb-3">
+          <Card key={c} className={compact ? 'mb-2 !py-2' : 'mb-3'}>
             <div className="flex items-start gap-3">
-              <img src="./apple-touch-icon.png" alt="" className="size-10 rounded-[9px]" />
+              <img src="./apple-touch-icon.png" alt="" className={compact ? 'size-8 rounded-[8px]' : 'size-10 rounded-[9px]'} />
               <div className="min-w-0 flex-1">
                 <p className="text-headline">Install Cadence</p>
                 {!compact && <p className="text-subhead text-label-2">Add it to your Home Screen for full screen, offline workouts.</p>}
@@ -95,20 +107,27 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
           </Card>
         );
       case 'welcome':
-        return (
+        return compact ? (
+          <Card key={c} tint className="mb-2 !py-2">
+            <div className="flex items-center gap-2">
+              <Icon name="hand-raised" solid size={22} className="shrink-0 text-accent" />
+              <p className="min-w-0 flex-1 truncate text-callout font-semibold">Welcome to Cadence</p>
+              <button type="button" className="min-h-tap whitespace-nowrap px-1 text-body text-accent active:opacity-40" onClick={() => goto('settings')}>Settings</button>
+              <Dismiss onClick={() => store.setUi({ welcomeDismissed: true })} />
+            </div>
+          </Card>
+        ) : (
           <Card key={c} tint className="mb-3">
             <div className="flex items-start gap-3">
-              <Icon name="hand-raised" solid size={compact ? 22 : 26} className="mt-0.5 shrink-0 text-accent" />
+              <Icon name="hand-raised" solid size={26} className="mt-0.5 shrink-0 text-accent" />
               <div className="min-w-0 flex-1">
                 <p className="text-headline">Welcome to Cadence</p>
-                {!compact && (
-                  <p className="mt-1 text-body">
-                    You{'’'}re set up with sensible defaults: {settings.sessionLengthMin}-minute sessions, {settings.daysPerWeek === 7 ? 'every day' : `${settings.daysPerWeek} days a week`}, {formatKg(settings.startWeightKg)} kg dumbbells. Start now, or tweak them first.
-                  </p>
-                )}
-                <div className="mt-2 flex items-center gap-1">
-                  <Button variant="tinted" className="!h-11 !text-callout bg-accent/10" onClick={() => goto('settings')}>Check settings</Button>
-                  <Button variant="plain" onClick={data.chooseImport}>Restore backup</Button>
+                <p className="mt-1 text-body">
+                  You{'\u2019'}re set up with sensible defaults: {settings.sessionLengthMin}-minute sessions, {settings.daysPerWeek === 7 ? 'every day' : `${settings.daysPerWeek} days a week`}, {formatKg(settings.startWeightKg)} kg dumbbells. Start now, or tweak them first.
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-1">
+                  <Button variant="tinted" className="!h-11 whitespace-nowrap !text-callout bg-accent/10" onClick={() => goto('settings')}>Check settings</Button>
+                  <Button variant="plain" className="whitespace-nowrap" onClick={data.chooseImport}>Restore backup</Button>
                 </div>
               </div>
               <Dismiss onClick={() => store.setUi({ welcomeDismissed: true })} />
@@ -116,14 +135,23 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
           </Card>
         );
       case 'safety':
-        return (
+        return compact ? (
+          <Card key={c} className="mb-2 !py-2">
+            <div className="flex items-center gap-2">
+              <Icon name="information-circle" size={22} className="shrink-0 text-accent" />
+              <p className="min-w-0 flex-1 truncate text-headline">Before you start</p>
+              <button type="button" className="min-h-tap whitespace-nowrap px-1 text-body text-accent active:opacity-40" onClick={() => setAboutSafety(true)}>Read</button>
+              <Dismiss onClick={() => store.setUi({ safetyDismissed: true })} />
+            </div>
+          </Card>
+        ) : (
           <Card key={c} className="mb-3">
             <div className="flex items-start gap-3">
-              <Icon name="information-circle" size={compact ? 22 : 26} className="mt-0.5 shrink-0 text-accent" />
+              <Icon name="information-circle" size={26} className="mt-0.5 shrink-0 text-accent" />
               <div className="min-w-0 flex-1">
                 <p className="text-headline">Before you start</p>
-                {!compact && <p className="mt-1 text-subhead text-label-2">{program.safety.screening.split('.')[0].replace(/^Show once \(and in Settings\): /, '').replace(/^consult/, 'Consult')}.</p>}
-                <button type="button" onClick={() => setAboutSafety(true)} className="mt-1 min-h-tap text-body text-accent active:opacity-40">Read the safety note {'›'}</button>
+                <p className="mt-1 text-subhead text-label-2">See a doctor first if you have heart disease, chest pain on exertion, uncontrolled blood pressure, dizziness, recent injury, or are over 45 and inactive.</p>
+                <button type="button" onClick={() => setAboutSafety(true)} className="mt-1 min-h-tap text-body text-accent active:opacity-40">Read the safety note {'\u203a'}</button>
               </div>
               <Dismiss onClick={() => store.setUi({ safetyDismissed: true })} />
             </div>

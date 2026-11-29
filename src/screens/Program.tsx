@@ -33,18 +33,18 @@ export function ProgramScreen({ openPlayer }: { openPlayer: () => void }) {
 
   const dayRow = (day: WeekDay, weekOffset: number) => {
     const isToday = day.status === 'today';
-    const tappable = day.scheduled || !!day.log;
+    const tappable = (day.scheduled || !!day.log) && day.status !== 'before';
     const tt = day.templateId ? templateTitle(day.templateId).title : null;
     const mins = day.log ? Math.round(day.log.durationSec / 60) || 1 : settings.sessionLengthMin;
     const inner = (
       <>
         <span className="grid w-6 shrink-0 place-items-center">{<StatusIcon d={day} />}</span>
-        <span className={cx('w-10 shrink-0 text-body', day.status === 'rest' ? 'text-label-3' : 'text-label-2')}>{WEEKDAYS_SHORT[day.weekday]}</span>
-        <span className={cx('min-w-0 flex-1 text-body', isToday && 'font-semibold', day.status === 'rest' && 'text-label-3', day.status === 'missed' && 'text-label-2')}>
-          {day.status === 'rest' ? 'Rest' : day.status === 'missed' ? 'Missed – no stress' : tt}
+        <span className={cx('w-10 shrink-0 text-body', day.status === 'rest' || day.status === 'before' ? 'text-label-3' : 'text-label-2')}>{WEEKDAYS_SHORT[day.weekday]}</span>
+        <span className={cx('min-w-0 flex-1 text-body', isToday && 'font-semibold', (day.status === 'rest' || day.status === 'before') && 'text-label-3', day.status === 'missed' && 'text-label-2')}>
+          {day.status === 'rest' ? 'Rest' : day.status === 'before' ? 'Before you started' : day.status === 'missed' ? 'Missed – no stress' : tt}
           {isToday && <span className="ml-2 align-middle"><Chip accent>Today</Chip></span>}
         </span>
-        {day.status !== 'rest' && day.status !== 'missed' && <span className="tnum text-subhead text-label-2">{mins} min</span>}
+        {day.status !== 'rest' && day.status !== 'missed' && day.status !== 'before' && <span className="tnum text-subhead text-label-2">{mins} min</span>}
         {tappable && day.status !== 'missed' && <Icon name="chevron-right" size={16} className="text-label-3" />}
       </>
     );

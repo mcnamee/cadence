@@ -30,8 +30,8 @@ function appShellServiceWorker(): Plugin {
       const version = hash.digest('hex').slice(0, 10);
       const tpl = readFileSync('src/sw-template.js', 'utf8');
       const out = tpl
-        .replace('__VERSION__', version)
-        .replace('__ASSETS__', JSON.stringify(['./', ...assets.map((a) => './' + a)]));
+        .replace('__CADENCE_VERSION__', version)
+        .replace("'__CADENCE_ASSETS__'", JSON.stringify(['./', ...assets.map((a) => './' + a)]));
       writeFileSync(join(outDir, 'sw.js'), out);
     },
   };

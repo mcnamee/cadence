@@ -6,7 +6,7 @@ import { formatKg } from '../engine/weights';
 import { Screen } from '../components/Screen';
 import { Group, Row, Section, Segmented, Sheet, Stepper, Switch } from '../components/ui';
 import { groupLabel } from '../lib/format';
-import { isIOS, isStandalone } from '../lib/platform';
+import { isStandalone } from '../lib/platform';
 import { useStore } from '../state/store';
 import { useData } from './DataFlows';
 import { InstallSheet } from './InstallSheet';
@@ -29,7 +29,7 @@ export function SettingsScreen() {
   const [install, setInstall] = useState(false);
   const [about, setAbout] = useState(false);
   const inc = s.incrementKg;
-  const showInstall = isIOS() && !isStandalone();
+  const showInstall = !isStandalone(); // instructions are iOS-specific, but harmless elsewhere and easy to find
 
   const toggleFocus = (g: GroupId, on: boolean) => {
     const next = on ? [...s.focusAreas, g] : s.focusAreas.filter((x) => x !== g);
@@ -59,7 +59,7 @@ export function SettingsScreen() {
       <Section header="Workout" footer="Seven days includes light recovery sessions, so you won't burn out." className={showInstall ? '' : 'mt-2'}>
         <Group>
           <Row icon="clock" iconColor="#C2410C" label="Session length">
-            <Segmented label="Session length" options={[5, 10] as const} value={s.sessionLengthMin} onChange={(v) => store.updateSettings({ sessionLengthMin: v })} labelFor={(v) => `${v} min`} className="w-[160px]" />
+            <Segmented label="Session length" options={[5, 10] as const} value={s.sessionLengthMin} onChange={(v) => store.updateSettings({ sessionLengthMin: v })} labelFor={(v) => `${v} min`} className="w-[148px]" />
           </Row>
           <Row icon="calendar-days" iconColor="#C2410C" label="Training days per week" stacked>
             <Segmented label="Training days per week" options={DAYS_OPTIONS} value={s.daysPerWeek} onChange={(v) => store.updateSettings({ daysPerWeek: v })} />

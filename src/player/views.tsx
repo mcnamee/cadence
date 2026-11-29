@@ -255,7 +255,7 @@ export function RestView({ s, now, act }: { s: PlayerState; now: number; act: Ac
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 text-center">
         <p className="mt-2 text-title-3 text-label-2">Rest</p>
         <div className="mt-3 flex justify-center">
-          <Ring progress={durMs ? (rem * 1000) / durMs : 0} size={ringSize(56, 220)} accent={lastThree}>
+          <Ring progress={durMs ? (rem * 1000) / durMs : 0} size={ringSize(56, 220)}>
             <div role="timer" aria-live="off" className={cx('tnum font-semibold leading-none', lastThree ? 'text-accent' : 'text-label')} style={{ fontSize: 'min(18vw, 4.5rem)' }}>{formatClock(rem)}</div>
           </Ring>
         </div>

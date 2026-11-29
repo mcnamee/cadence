@@ -165,14 +165,14 @@ export function sanitizeData(raw: unknown): AppData {
 export const MIGRATIONS: Record<number, (d: Obj) => Obj> = {};
 
 export type MigrateResult = { ok: true; data: Obj } | { ok: false; reason: 'newer' | 'invalid' };
-export function migrate(raw: unknown): MigrateResult {
+export function migrate(raw: unknown, target = SCHEMA_VERSION, migrations = MIGRATIONS): MigrateResult {
   if (!isObj(raw)) return { ok: false, reason: 'invalid' };
   let v = raw.schemaVersion;
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) return { ok: false, reason: 'invalid' };
-  if (v > SCHEMA_VERSION) return { ok: false, reason: 'newer' };
+  if (v > target) return { ok: false, reason: 'newer' };
   let data: Obj = raw;
-  while (v < SCHEMA_VERSION) {
-    const step = MIGRATIONS[v];
+  while (v < target) {
+    const step = migrations[v];
     if (!step) return { ok: false, reason: 'invalid' };
     data = step(data);
     v++;

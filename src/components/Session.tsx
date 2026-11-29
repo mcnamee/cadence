@@ -14,7 +14,7 @@ export function WeekStrip({ days }: { days: WeekDay[] }) {
     <div className="grid grid-cols-7 gap-1" role="list" aria-label="This week">
       {days.map((d) => {
         const label = `${WEEKDAYS_LONG[d.weekday]}, ${
-          d.status === 'done' ? 'completed' : d.status === 'partial' ? 'ended early' : d.status === 'today' ? 'today, not done yet' : d.status === 'missed' ? 'not done' : d.status === 'rest' ? 'rest day' : 'coming up'
+          d.status === 'done' ? 'completed' : d.status === 'partial' ? 'ended early' : d.status === 'today' ? 'today, not done yet' : d.status === 'missed' ? 'not done' : d.status === 'rest' ? 'rest day' : d.status === 'before' ? 'before you started' : 'coming up'
         }`;
         let circle: React.ReactNode;
         const base = 'grid size-8 place-items-center rounded-full';
@@ -23,6 +23,7 @@ export function WeekStrip({ days }: { days: WeekDay[] }) {
         else if (d.status === 'today') circle = <span className={cx(base, 'ring-2 ring-accent')}><span className="size-2 rounded-full bg-accent" /></span>;
         else if (d.status === 'missed') circle = <span className={cx(base, 'ring-1 ring-label-3')} />;
         else if (d.status === 'rest') circle = <span className={base}><span className="h-0.5 w-2 bg-label-3" /></span>;
+        else if (d.status === 'before') circle = <span className={cx(base, 'ring-1 ring-fill-3')} />;
         else circle = <span className={cx(base, 'bg-fill-3')} />;
         return (
           <div key={d.key} role="listitem" aria-label={label} className="flex flex-col items-center gap-1">
