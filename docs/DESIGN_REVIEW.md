@@ -156,3 +156,77 @@ The overall build is strong: iOS fidelity, dark mode, tokens, sheets, player str
 
 **Re-review scope after fixes:** P0-1 and P0-2 at 390×844, 430×932, 375×667 and 22 px root text, in light and dark, plus the P1 items.
 Before release, a 10-minute on-device pass on a real iPhone (installed to the Home Screen) for Wake Lock, status bar, audio and offline.
+
+---
+
+## Re-review (build `7ba80a9`, fix commit `f5b6b0f`)
+
+Method: fresh `npm run build`, then `vite preview`. I re-ran the same Playwright capture in light and dark (all tabs,
+sheets, player, completion, seeded history, resume, rest day, SE size, 22 px text). I also measured first-run Start
+against the tab bar at 390×844, 430×932, 375×667, 390×664, 375×553 and 320×568, and ran targeted checks: per-exercise feel
+with no overall rating, mouse-closing sheets, and resuming a session saved by the previous build.
+Screenshots: `…/scratchpad/ux-review/` (`light-*`, `dark-*`, `*-sizes-*`, `light-recheck-*`). Round-1 shots are in `ux-review/round1/`.
+
+### Original items
+
+| Item | Result | Evidence / note |
+|---|---|---|
+| **P0-1** Start hidden in installed app | **Pass** | Start bottom edge 507 px vs tab bar top: 774 (390×844), 862 (430×932), 597 (375×667), 594 (390×664). 22 px text at 390×844: 630 vs 774. Light and dark. |
+| **P0-2** Rep default / logger off-screen | **Pass** | Default is now `repMin` (8), or last time's reps at the same weight, clamped to the range. Seeded history no longer triggers "Ready to move up" (`light-34`). Logger sits above the ring and is visible at 320×568 and 22 px text (`light-46`, `light-50`). "Next:" line no longer clipped. |
+| P1-1 Card titles truncate | **Pass** | "You're all set" / "Safety first" fit at every width tested. |
+| P1-2 Row labels overlap controls | **Pass** | Labels wrap ("Session / length" at 320 px, "Starting / weight" at 22 px). No overlap. |
+| P1-3 Paused overlay legibility | **Pass** | Blurred canvas with `text-label`. Readable in both modes. Minor: in light mode the Restart/End group (`bg-surface`) blends into the white overlay. See R-P2-2. |
+| P1-4 Per-exercise feel default | **Pass** | 0 radios checked when no overall rating is chosen. |
+| P1-5 Rest-day mobility button | **Pass** | Removed (`light-42`). |
+| P1-6 Today's weight lower only | **Pass** | "+" disabled at the current weight (`light-24`). |
+| P1-7 Sheet buttons and mouse | **Pass** | A mouse click on ✕ closes the sheet. |
+| P1-8 Program "Before you started" rows | **Pass** | Hidden, with footer "Your plan starts today.", and next week auto-expands. Chip moved out of the name. See R-P2-1 for a new truncation. |
+| P1-9 Wake-lock tip crowding | **Pass** | Only on Get ready, below "First up". |
+| P1-10 Rest ± step | **Pass** | ±5 s on short rests; "−" disabled when it would end the rest. |
+
+### Engineer's questions
+
+**(a) 320×568 first run: Start doesn't clear the tab bar (507 vs 498). Ruling: P1, not a blocker.**
+320 px wide phones (SE 1st gen) are no longer supported by current iOS, so the width itself doesn't matter. The **height**
+does, though: an iPhone SE 2/3 viewing the page in a Safari tab, before install, is about 375×553. I measured that too: Start
+bottom 507 vs tab bar top 483, so about 24 px of the button sits under the tab bar (`light-sizes-375x553-safari-se-firstrun.png`).
+The button is still partly visible and the page scrolls, and once installed (375×667) it passes. But this is the very first
+screen a new SE user sees.
+- **R-P1-1 fix:** on short viewports, hide the hero's focus chips. Add
+  `[@media(max-height:600px)]:hidden` to the chips row (`<div className="mt-3 flex flex-wrap gap-2">` in the
+  session-ready hero). That saves 42 px (30 px row plus 12 px margin), which gives 465 vs 483 at 375×553. Add 375×553 to `scripts/smoke.mjs`.
+
+**(b) The compact welcome card dropped the defaults text and "Restore backup". Ruling: P1.**
+On a first run, Welcome and Safety always both show, so the card is always compact. In practice, the full Welcome card, the
+defaults sentence and the Today "Restore backup" link are now never seen. A user whose storage was wiped now has to go
+Today → Settings → scroll about three screens to Data → Import backup. That is too hidden for the brief's "quick re-setup
+after a wipe" requirement.
+- **R-P1-2 fix (no extra height on Today):**
+  1. Settings: while `firstRun` is true (or `sessions.length === 0`), show a group at the top, above "Add to Home Screen":
+     `Row icon="arrow-down-tray" iconColor="#007AFF" label="Restore from a backup" chevron onClick={data.chooseImport}`, with the
+     footer "Used Cadence before? Bring your history back." Keep the normal Data section where it is.
+  2. Compact Welcome card: put the defaults back as a footnote under the title, wrapping to two lines:
+     `<p className="text-footnote text-label-2">{n} min · {every day | n days} · {kg} kg</p>`. This costs about 18 px. Budget checked:
+     390×664 has 87 px of headroom and 375×667 has 90 px. With R-P1-1, 375×553 still fits (465 + 18 = 483, exactly at the limit). If
+     that's too tight, drop the footnote below 600 px height with the same media query.
+
+### New issues
+
+- **R-P1-3 · Player · resuming a session saved by an earlier build gets stuck.** `lastReps` is new state.
+  `validatePlayerState` accepts a saved state without it, and then `doneSet` throws
+  `Cannot read properties of undefined (reading 'db_floor_press')`. "Done set" does nothing and the only way out is Pause → End.
+  Reproduced by removing `lastReps` from `cadence.active` and resuming (`light-recheck-legacy-resume.png`). Real users can't hit
+  this at launch, but any tester mid-session on today's build will, and so will every future update that adds player state.
+  **Fix:** in `validatePlayerState`, return `{ ...r, lastReps: r.lastReps ?? {} } as PlayerState`. Add a unit test that resumes
+  a state without `lastReps`.
+- **R-P2-1 · Program · today's session name truncates** ("Press & …") because the Today chip takes about 120 px (`light-06`). The
+  accent dot and bold weight already mark today. Drop the chip, or swap it for the minutes value (show "Today" instead of "10 min").
+- **R-P2-2 · Player paused (light)** · the Restart/End group is `bg-surface` on a white blur, so the group edge disappears. Use
+  `bg-surface-2` for that group.
+
+### Re-review verdict: **SHIP**
+
+Both P0s and all 10 original P1s pass in light and dark. There are no open P0s. Three new P1s are open (R-P1-1 SE Safari fit,
+R-P1-2 restore discoverability, R-P1-3 legacy resume crash). Each is a few lines and none blocks release, but I recommend landing
+all three in this release. R-P1-3 is a one-line fix. Still outstanding as before: a 10-minute on-device pass on a real iPhone
+(installed to the Home Screen) for Wake Lock, status bar, audio and offline.
