@@ -5,7 +5,7 @@ import { generateSession } from '../engine/session';
 import { Icon } from '../components/icons';
 import { ExerciseList, SessionSummary } from '../components/Session';
 import { Screen } from '../components/Screen';
-import { Button, Card, Chip, cx, Group, Section, Sheet } from '../components/ui';
+import { Button, Card, cx, Group, Section, Sheet } from '../components/ui';
 import { templateTitle, useDerived } from '../state/derive';
 import { useStore } from '../state/store';
 import { useStartSession } from '../state/useStart';
@@ -44,8 +44,7 @@ export function ProgramScreen({ openPlayer }: { openPlayer: () => void }) {
         <span className={cx('min-w-0 flex-1 truncate text-body', isToday && 'font-semibold', (day.status === 'rest' || day.status === 'before') && 'text-label-3', day.status === 'missed' && 'text-label-2')}>
           {day.status === 'rest' ? 'Rest' : day.status === 'before' ? 'Before you started' : day.status === 'missed' ? 'Missed – no stress' : tt}
         </span>
-        {isToday && <span className="shrink-0"><Chip accent>Today</Chip></span>}
-        {day.status !== 'rest' && day.status !== 'missed' && day.status !== 'before' && <span className="tnum text-subhead text-label-2">{mins} min</span>}
+        {day.status !== 'rest' && day.status !== 'missed' && day.status !== 'before' && <span className={cx('tnum shrink-0 text-subhead', isToday ? 'font-semibold text-accent' : 'text-label-2')}>{isToday ? 'Today' : `${mins} min`}</span>}
         {tappable && day.status !== 'missed' && <Icon name="chevron-right" size={16} className="text-label-3" />}
       </>
     );

@@ -24,7 +24,7 @@ function backupText(last: number | null, now: number): string {
 
 export function SettingsScreen() {
   const store = useStore();
-  const { settings: s, ui, now } = store;
+  const { settings: s, ui, now, firstRun, sessions } = store;
   const data = useData();
   const [install, setInstall] = useState(false);
   const [about, setAbout] = useState(false);
@@ -50,13 +50,18 @@ export function SettingsScreen() {
 
   return (
     <Screen title="Settings">
+      {(firstRun || sessions.length === 0) && (
+        <Section className="mt-2" footer="Used Cadence before? Bring your history back.">
+          <Group><Row icon="arrow-down-tray" iconColor="#007AFF" label="Restore from a backup" chevron onClick={data.chooseImport} /></Group>
+        </Section>
+      )}
       {showInstall && (
-        <Section className="mt-2" footer="Install Cadence for full screen and offline use.">
+        <Section footer="Install Cadence for full screen and offline use.">
           <Group><Row icon="plus-square" iconColor="#34C759" label="Add to Home Screen" chevron onClick={() => setInstall(true)} /></Group>
         </Section>
       )}
 
-      <Section header="Workout" footer="Seven days includes light recovery sessions, so you won't burn out." className={showInstall ? '' : 'mt-2'}>
+      <Section header="Workout" footer="Seven days includes light recovery sessions, so you won't burn out." className={showInstall || firstRun || sessions.length === 0 ? '' : 'mt-2'}>
         <Group>
           <Row icon="clock" iconColor="#C2410C" label="Session length">
             <Segmented label="Session length" options={[5, 10] as const} value={s.sessionLengthMin} onChange={(v) => store.updateSettings({ sessionLengthMin: v })} labelFor={(v) => `${v} min`} className="w-[148px]" />

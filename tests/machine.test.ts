@@ -222,4 +222,15 @@ describe('player state machine', () => {
     expect(s.entries[i].reps).toBe(12);
     expect(getExercise('db_floor_press').reps!.max).toBe(15);
   });
+  it('a saved state from before lastReps existed loads and can complete Done set', () => {
+    const raw = JSON.parse(JSON.stringify(mk())) as Record<string, unknown>;
+    delete raw.lastReps;
+    let s = validatePlayerState(raw)!;
+    expect(s).not.toBeNull();
+    s = skipStep(s, T0);
+    while (stepAt(s)!.type === 'timed') s = skipStep(s, T0);
+    const i = s.idx;
+    expect(() => { s = doneSet(s, T0); }).not.toThrow();
+    expect(s.entries[i].reps).toBe(8);
+  });
 });

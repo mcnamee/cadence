@@ -333,5 +333,5 @@ export function validatePlayerState(raw: unknown): PlayerState | null {
     if (!st || typeof st !== 'object') return null;
     if (st.type === 'work' && !r.session.exercises[st.ex]) return null;
   }
-  return r as PlayerState;
+  return { ...r, lastReps: r.lastReps ?? {} } as PlayerState;
 }

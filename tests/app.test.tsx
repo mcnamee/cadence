@@ -586,4 +586,19 @@ describe('design review fixes', () => {
     await u.click(tab('Program'));
     expect(screen.queryByText('Before you started')).not.toBeInTheDocument();
   });
+
+  it('Settings offers "Restore from a backup" at the top on first run only', async () => {
+    const u = user();
+    const first = render(<App />);
+    await u.click(tab('Settings'));
+    const restore = screen.getByRole('button', { name: 'Restore from a backup' });
+    const heading = screen.getByRole('heading', { name: 'Settings', level: 1 });
+    expect(heading.compareDocumentPosition(restore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Export backup/ }).compareDocumentPosition(restore) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    first.unmount();
+    seed({ sessions: [log('2026-11-27')], ui: quiet });
+    render(<App />);
+    await u.click(tab('Settings'));
+    expect(screen.queryByRole('button', { name: 'Restore from a backup' })).not.toBeInTheDocument();
+  });
 });

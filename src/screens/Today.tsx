@@ -100,7 +100,10 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
           <Card key={c} tint className="mb-2 !py-2">
             <div className="flex items-start gap-2">
               <Icon name="hand-raised" solid size={22} className="mt-2.5 shrink-0 text-accent" />
-              <p className="min-w-0 flex-1 self-center line-clamp-2 text-callout font-semibold">You{'\u2019'}re all set</p>
+              <div className="min-w-0 flex-1 self-center">
+                <p className="line-clamp-2 text-callout font-semibold">You{'\u2019'}re all set</p>
+                <p className="text-footnote text-label-2 [@media(max-height:600px)]:hidden">{settings.sessionLengthMin} min {'\u00b7'} {settings.daysPerWeek === 7 ? 'every day' : `${settings.daysPerWeek} days`} {'\u00b7'} {formatKg(settings.startWeightKg)} kg</p>
+              </div>
               <button type="button" className="min-h-tap whitespace-nowrap px-1 text-body text-accent active:opacity-40" onClick={() => goto('settings')}>Settings {'\u203a'}</button>
               <Dismiss onClick={() => store.setUi({ welcomeDismissed: true })} />
             </div>
@@ -234,7 +237,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
           {session.weightKg !== null && <p className="flex items-center gap-2"><Icon name="bolt" size={16} />{formatKg(session.weightKg)} kg dumbbells</p>}
           {session.kind === 'recovery' && <p>Light day. Keep it easy.</p>}
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2 [@media(max-height:600px)]:hidden">
           {session.isDeload && <Chip accent>Lighter week</Chip>}
           {chips.map((c) => <Chip key={c}>{c}</Chip>)}
         </div>

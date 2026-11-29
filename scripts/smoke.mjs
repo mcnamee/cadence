@@ -39,7 +39,7 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
   // 0. First-run layout at the installed app's heights (and SE): Start above the tab bar; rep logger visible at 320x568
-  for (const [w, h] of [[390, 844], [430, 932], [375, 667], [320, 568]]) {
+  for (const [w, h] of [[390, 844], [430, 932], [375, 667], [375, 553], [320, 568]]) {
     const c = await browser.newContext({ ...devices['iPhone 14'], viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     const pg = await c.newPage();
     await pg.goto(URL);

@@ -164,7 +164,7 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
               <p className="mt-1 text-subhead text-label-2">{unitsOf(state).done} of {unitsOf(state).total} {unitsOf(state).label} {'·'} {Math.ceil(timeLeft / 60)} min left</p>
             </div>
             <Button variant="player" onClick={() => apply((s, t) => resume(s, t))}>Resume</Button>
-            <div className="mt-3 overflow-hidden rounded-btn bg-surface">
+            <div className="mt-3 overflow-hidden rounded-btn bg-surface-2">
               <button type="button" className="h-[50px] w-full border-b border-separator text-headline active:bg-fill-2" onClick={() => apply((s, t) => resume(restartExercise(s, t), t))}>Restart exercise</button>
               <button type="button" className="h-[50px] w-full text-headline text-danger active:bg-fill-2" onClick={() => setConfirmEnd(true)}>End workout</button>
             </div>
