@@ -2,14 +2,14 @@
 
 Priority: P1 = next, P2 = soon, P3 = later.
 
-## Now (v1 - MVP)
-- [ ] Today screen with generated 5/10 min session
-- [ ] Guided workout player (timer, rest, cues, logging, feedback)
-- [ ] Program overview (weekly plan)
-- [ ] Progress (streak, history, weight progression vs recommended timeline)
-- [ ] Settings (session length, days/week, focus areas, dumbbell weights, export/import/reset)
-- [ ] PWA: installable on iOS Home Screen, offline app shell
-- [ ] Unit tests for session generator + progression engine; component smoke tests
+## Done (v1 - MVP, shipped)
+- [x] Today screen with generated 5/10 min session
+- [x] Guided workout player (timer, rest, cues, logging, feedback)
+- [x] Program overview (weekly plan)
+- [x] Progress (streak, history, weight progression vs recommended timeline)
+- [x] Settings (session length, days/week, focus areas, dumbbell weights, export/import/reset)
+- [x] PWA: installable on iOS Home Screen, offline app shell
+- [x] Unit tests for session generator + progression engine; component smoke tests
 
 ## Next
 - P1 **Onboarding flow** - first-run wizard (goal, focus areas, starting weight, session length, days). Reuses Settings model; Settings stays the source of truth for re-setup.
@@ -22,6 +22,7 @@ Priority: P1 = next, P2 = soon, P3 = later.
 - P3 Body measurements & progress photos (local only)
 - P3 Manual light/dark theme toggle
 - P3 Optional mobility sessions on rest days
+- P3 Start button fit on 320px-wide screens (iPhone SE 1st gen)
 - P3 Equipment profiles (e.g. travel mode: bodyweight only)
 
 ## From v1 design review (P2 polish - see DESIGN_REVIEW.md)
