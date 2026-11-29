@@ -25,6 +25,8 @@ export interface PlayerState {
   pausedAt: number | null;
   pausedMs: number;
   overrideKg: number | null;
+  /** Reps logged per set last time for each exercise at the same weight (default for this session). */
+  lastReps: Record<string, number[]>;
   entries: Record<number, SetEntry>;
   skippedEx: number[];
   restsUp: boolean;
@@ -36,10 +38,10 @@ export interface PlayerState {
 export const LEAD_IN_MS = 3000;
 const AWAY_MS = 1500;
 
-export function startPlayer(session: GeneratedSession, now: number, bonus = false): PlayerState {
+export function startPlayer(session: GeneratedSession, now: number, bonus = false, lastReps: Record<string, number[]> = {}): PlayerState {
   const s: PlayerState = {
     v: 1, id: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: dayKey(now), startedAt: now, session, bonus,
-    idx: 0, timer: null, paused: false, pausedAt: null, pausedMs: 0, overrideKg: null, entries: {}, skippedEx: [], restsUp: false,
+    idx: 0, timer: null, paused: false, pausedAt: null, pausedMs: 0, overrideKg: null, lastReps, entries: {}, skippedEx: [], restsUp: false,
     finished: false, endedEarly: false, finishedAt: null,
   };
   return { ...s, timer: timerFor(session.steps[0], now) };
@@ -110,14 +112,37 @@ export function settle(s: PlayerState, now: number): PlayerState {
   return cur;
 }
 
-export const defaultReps = (ex: PlannedExercise) => ex.repMax;
+/**
+ * Default reps for a set: what you did last time at this weight (clamped to the range), else the bottom of
+ * the range. Never the top, so an untouched logger can't earn an unearned weight increase.
+ */
+export function defaultReps(ex: PlannedExercise, round = 0, last: number[] | undefined = undefined): number {
+  const prev = last && last.length ? (last[round] ?? last[last.length - 1]) : undefined;
+  return prev === undefined ? ex.repMin : Math.min(ex.repMax, Math.max(ex.repMin, prev));
+}
+
+/** Most recent logged reps per exercise (at the same weight as prescribed) from saved sessions. */
+export function lastRepsFor(session: GeneratedSession, logs: SessionLog[], weightKgFor: (ex: PlannedExercise) => number | null): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  const sorted = [...logs].sort((a, b) => b.startedAt - a.startedAt);
+  for (const ex of session.exercises) {
+    if (ex.type !== 'reps') continue;
+    const w = weightKgFor(ex);
+    for (const l of sorted) {
+      const le = l.exercises.find((e) => e.exerciseId === ex.exerciseId && e.type === 'reps' && (e.weightKg ?? null) === (w ?? null));
+      const reps = le?.sets.filter((x) => !x.skipped && x.reps !== undefined).map((x) => x.reps as number);
+      if (reps && reps.length) { out[ex.exerciseId] = reps; break; }
+    }
+  }
+  return out;
+}
 
 /** "Done set" on a reps exercise: logs the target reps (editable during rest) and starts the next step. */
 export function doneSet(s: PlayerState, now: number, reps?: number): PlayerState {
   const st = stepAt(s);
   if (!st || st.type !== 'work' || s.finished) return s;
   const ex = s.session.exercises[st.ex];
-  return advance({ ...s, entries: { ...s.entries, [s.idx]: { reps: reps ?? defaultReps(ex) } } }, now, now);
+  return advance({ ...s, entries: { ...s.entries, [s.idx]: { reps: reps ?? defaultReps(ex, st.round, s.lastReps[ex.exerciseId]) } } }, now, now);
 }
 
 /** Start a timed main set: 3-2-1 lead-in, then the hold. */

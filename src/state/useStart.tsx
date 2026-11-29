@@ -2,7 +2,8 @@ import { useCallback, useState, type ReactNode } from 'react';
 import type { GeneratedSession } from '../engine/session';
 import { Alert } from '../components/ui';
 import { unlockAudio } from '../lib/audio';
-import { setOverride, startPlayer } from '../player/machine';
+import { lastRepsFor, setOverride, startPlayer } from '../player/machine';
+import { weightForExercise } from '../engine/session';
 import { useStore } from './store';
 
 /** Starts the player for a session. Shows the one-time sprint screening alert first when needed. */
@@ -12,7 +13,9 @@ export function useStartSession(openPlayer: () => void): [(session: GeneratedSes
 
   const go = useCallback((session: GeneratedSession, bonus: boolean, overrideKg: number | null) => {
     unlockAudio();
-    let st = startPlayer(session, Date.now(), bonus);
+    const base = overrideKg ?? session.weightCtx.baseKg;
+    const last = lastRepsFor(session, store.sessions, (ex) => weightForExercise(ex, session.weightCtx, base).kg);
+    let st = startPlayer(session, Date.now(), bonus, last);
     if (overrideKg !== null && overrideKg !== session.weightCtx.baseKg) st = setOverride(st, overrideKg);
     store.setActive(st);
     openPlayer();

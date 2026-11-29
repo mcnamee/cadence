@@ -5,7 +5,9 @@ import {
   skipExercise, skipStep, startPlayer, startTimed, stepAt, timeLeftSec, timerRemainingMs, unitsOf, validatePlayerState, type PlayerState,
 } from '../src/player/machine';
 import { countsAsSession } from '../src/engine/log';
-import { settings } from './helpers';
+import { settings, exLog, log } from './helpers';
+import { defaultReps, lastRepsFor } from '../src/player/machine';
+import { getExercise } from '../src/engine/program';
 
 const T0 = new Date('2026-11-23T08:00:00').getTime();
 const mk = (templateId = 'upper_a', over = {}, week = 1) =>
@@ -76,13 +78,13 @@ describe('player state machine', () => {
     s = adjustRest(s, -15, T0 + 1000);
     expect(stepAt(s)!.type).toBe('work'); // shortened to nothing: moves on
   });
-  it('logs target reps by default and lets them be edited during rest', () => {
+  it('logs the bottom of the range by default and lets them be edited during rest', () => {
     let s = mk();
     s = skipStep(s, T0);
     while (stepAt(s)!.type === 'timed') s = skipStep(s, T0);
     const workIdx = s.idx;
     s = doneSet(s, T0);
-    expect(s.entries[workIdx].reps).toBe(15); // top of 8-15
+    expect(s.entries[workIdx].reps).toBe(8); // bottom of 8-15, never the top
     s = setReps(s, workIdx, 11);
     expect(s.entries[workIdx].reps).toBe(11);
   });
@@ -199,5 +201,25 @@ describe('player state machine', () => {
     expect(validatePlayerState({ v: 1 })).toBeNull();
     expect(validatePlayerState(null)).toBeNull();
     expect(validatePlayerState({ ...s, session: { ...s.session, steps: [{ type: 'work', ex: 99, round: 0 }] } })).toBeNull();
+  });
+  it('rep default: last session at the same weight (clamped), else the bottom of the range, never the top', () => {
+    const sess = generateSession('upper_a', { settings: settings(), progress: emptyProgress(), week: 1 });
+    const press = sess.exercises[0];
+    expect(defaultReps(press)).toBe(8);
+    expect(defaultReps(press, 0, [11, 10, 9])).toBe(11);
+    expect(defaultReps(press, 2, [11, 10, 9])).toBe(9);
+    expect(defaultReps(press, 0, [30])).toBe(15);
+    expect(defaultReps(press, 0, [2])).toBe(8);
+    const prev = log('2026-11-20', { exercises: [exLog({ exerciseId: 'db_floor_press', anchor: true, weightKg: 10, sets: [{ reps: 12 }, { reps: 11 }, { skipped: true }] })] });
+    const heavier = log('2026-11-21', { exercises: [exLog({ exerciseId: 'db_floor_press', anchor: true, weightKg: 12.5, sets: [{ reps: 9 }] })] });
+    expect(lastRepsFor(sess, [prev, heavier], (e) => e.weightKg).db_floor_press).toEqual([12, 11]);
+    expect(lastRepsFor(sess, [heavier], (e) => e.weightKg).db_floor_press).toBeUndefined();
+    let s = startPlayer(sess, T0, false, { db_floor_press: [12, 11] });
+    s = skipStep(s, T0);
+    while (stepAt(s)!.type === 'timed') s = skipStep(s, T0);
+    const i = s.idx;
+    s = doneSet(s, T0);
+    expect(s.entries[i].reps).toBe(12);
+    expect(getExercise('db_floor_press').reps!.max).toBe(15);
   });
 });

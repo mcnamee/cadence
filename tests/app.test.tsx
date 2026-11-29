@@ -42,22 +42,22 @@ describe('first run', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Today', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('SUNDAY 29 NOVEMBER')).toBeInTheDocument();
-    expect(screen.getByText(/10-minute sessions, every day, 10 kg dumbbells/)).toBeInTheDocument();
+    expect(screen.getByText('You’re all set')).toBeInTheDocument(); // compact welcome (two overlay cards)
     expect(screen.getByRole('heading', { name: 'Press & Row' })).toBeInTheDocument();
     expect(screen.getByText('10 min · 3 exercises')).toBeInTheDocument();
     expect(screen.getByText('10 kg dumbbells')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
-    expect(screen.getByText('Before you start')).toBeInTheDocument(); // safety card, shown once
+    expect(screen.getByText('Safety first')).toBeInTheDocument(); // safety card, shown once
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull(); // nothing written until the user changes something
   });
   it('welcome card can be dismissed and stays dismissed', async () => {
     const u = user();
     const { unmount } = render(<App />);
     await u.click(screen.getAllByRole('button', { name: 'Dismiss' })[0]);
-    expect(screen.queryByText('Welcome to Cadence')).not.toBeInTheDocument();
+    expect(screen.queryByText('You’re all set')).not.toBeInTheDocument();
     unmount();
     render(<App />);
-    expect(screen.queryByText('Welcome to Cadence')).not.toBeInTheDocument();
+    expect(screen.queryByText('You’re all set')).not.toBeInTheDocument();
   });
 });
 
@@ -127,7 +127,7 @@ describe('settings', () => {
     render(<App />); // relaunch
     // Sunday isn't a training day on a 4-day plan, and the optional session follows the 5-min length
     expect(screen.getByRole('heading', { name: 'Rest day' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Optional: 5-min mobility' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Optional/ })).not.toBeInTheDocument();
     await u.click(tab('Settings'));
     expect(screen.getByRole('radio', { name: '5 min' })).toBeChecked();
     expect(screen.getByRole('radio', { name: '4' })).toBeChecked();
@@ -190,7 +190,7 @@ describe('workout flow', () => {
     expect(d.sessions).toHaveLength(1);
     expect(d.sessions[0]).toMatchObject({ templateId: 'upper_a', completed: true, rating: 'just_right', unitsDone: 9, unitsTotal: 9, weightKg: 10, date: '2026-11-29' });
     expect(d.sessions[0].exercises).toHaveLength(3);
-    expect(d.sessions[0].exercises[0].sets).toEqual([{ reps: 15 }, { reps: 15 }, { reps: 15 }]);
+    expect(d.sessions[0].exercises[0].sets).toEqual([{ reps: 8 }, { reps: 8 }, { reps: 8 }]);
     expect(localStorage.getItem(ACTIVE_KEY)).toBeNull();
     // tomorrow shows next, welcome is gone, progress reflects it
     expect(screen.queryByText('Welcome to Cadence')).not.toBeInTheDocument();
@@ -210,8 +210,9 @@ describe('workout flow', () => {
     expect(screen.getByText('Exercise 1 of 3')).toBeInTheDocument();
     expect(screen.getByText('Set 1 of 3')).toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Done set' }));
-    await u.click(await screen.findByRole('button', { name: 'Fewer reps' }));
-    await u.click(screen.getByRole('button', { name: 'Fewer reps' }));
+    expect(await screen.findByText('8', { selector: '[aria-live="polite"]' })).toBeInTheDocument(); // default: bottom of range
+    await u.click(screen.getByRole('button', { name: 'More reps' }));
+    await u.click(screen.getByRole('button', { name: 'More reps' }));
     expect(screen.getByText('Reps you did')).toBeInTheDocument();
     expect(screen.getByText(/Next: Dumbbell Bent-over Row · Set 1 of 3 · 10 kg/)).toBeInTheDocument();
     // abandon via End workout with one set logged -> completion in "ended early" mode
@@ -222,7 +223,7 @@ describe('workout flow', () => {
     await u.click(screen.getByRole('button', { name: 'Skip feedback' }));
     expect(await screen.findByText('Session logged')).toBeInTheDocument(); // Today hero, partial
     expect(stored().sessions[0]).toMatchObject({ completed: false, unitsDone: 1, rating: null });
-    expect(stored().sessions[0].exercises[0].sets).toEqual([{ reps: 13 }]);
+    expect(stored().sessions[0].exercises[0].sets).toEqual([{ reps: 10 }]);
   });
 
   it('ending a workout with nothing logged discards it', async () => {
@@ -344,7 +345,7 @@ describe('today states', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Rest day' })).toBeInTheDocument();
     expect(screen.getByText(/Recovery is part of the program. Next up: Full Body A, tomorrow./)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Optional: 10-min mobility' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Optional|mobility/ })).not.toBeInTheDocument(); // Decision 12
   });
   it('shows streak and completed state from saved history', () => {
     seed({
@@ -430,7 +431,7 @@ describe('data: export, import, reset', () => {
     expect(await screen.findByText('All clear. Fresh start.')).toBeInTheDocument();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(screen.getByRole('heading', { name: 'Today', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('Welcome to Cadence')).toBeInTheDocument();
+    expect(screen.getByText('You’re all set')).toBeInTheDocument();
   });
 });
 
@@ -511,5 +512,78 @@ describe('program tab states', () => {
     expect(screen.getAllByText('Rest').length).toBe(2); // Sat + Sun on a 5-day plan
     await u.click(screen.getByRole('button', { name: /Monday, Press & Row/ }));
     expect(await screen.findByText(/Completed/)).toBeInTheDocument();
+  });
+});
+
+describe('design review fixes', () => {
+  const quiet = { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true };
+
+  it('rep logger defaults to last session at the same weight, else the bottom of the range', async () => {
+    const u = user();
+    seed({ ui: quiet, sessions: [log('2026-11-28', { templateId: 'recovery', exercises: [exLog({ exerciseId: 'db_floor_press', anchor: true, weightKg: 10, sets: [{ reps: 12 }, { reps: 11 }, { reps: 10 }] })] })] });
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Start now' }));
+    while (!screen.queryByRole('button', { name: 'Done set' })) await u.click(await screen.findByRole('button', { name: 'Skip' }));
+    await u.click(screen.getByRole('button', { name: 'Done set' }));
+    expect(await screen.findByText('12', { selector: '[aria-live="polite"]' })).toBeInTheDocument();
+    // the reps control is above the ring in the rest layout so it never needs scrolling
+    const logger = screen.getByText('Reps you did');
+    const timer = screen.getByRole('timer');
+    expect(logger.compareDocumentPosition(timer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('today\'s weight can only go lower than the current weight', async () => {
+    const u = user();
+    seed({ ui: quiet });
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'See exercises ›' }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByRole('button', { name: 'Increase today\'s weight' })).toBeDisabled();
+    await u.click(within(sheet).getByRole('button', { name: 'Decrease today\'s weight' }));
+    await u.click(within(sheet).getByRole('button', { name: 'Increase today\'s weight' }));
+    expect(within(sheet).getByRole('button', { name: 'Increase today\'s weight' })).toBeDisabled();
+  });
+
+  it('per-exercise feel shows no selection until the user chooses', async () => {
+    const u = user();
+    render(<App />);
+    await completeWorkout(u);
+    await u.click(screen.getByRole('button', { name: /Fine-tune by exercise/ }));
+    const groups = screen.getAllByRole('radiogroup').filter((g) => /feel$/.test(g.getAttribute('aria-label') ?? ''));
+    expect(groups.length).toBe(3);
+    for (const g of groups) for (const r of within(g).getAllByRole('radio')) expect(r).not.toBeChecked();
+    await u.click(within(groups[0]).getByRole('radio', { name: 'Hard' }));
+    expect(within(groups[0]).getByRole('radio', { name: 'Hard' })).toBeChecked();
+  });
+
+  it('sheet buttons do not capture the pointer, so mouse clicks reach them', async () => {
+    const u = user();
+    const capture = vi.fn();
+    Element.prototype.setPointerCapture = capture;
+    seed({ ui: quiet });
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'See exercises ›' }));
+    const sheet = await screen.findByRole('dialog');
+    await u.click(within(sheet).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(capture).not.toHaveBeenCalled();
+  });
+
+  it('rest adjust uses 5 s steps on short rests', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Start now' }));
+    while (!screen.queryByRole('button', { name: 'Done set' })) await u.click(await screen.findByRole('button', { name: 'Skip' }));
+    await u.click(screen.getByRole('button', { name: 'Done set' }));
+    expect(await screen.findByRole('button', { name: 'Add 5 seconds of rest' })).toBeInTheDocument();
+  });
+
+  it('first-run Program hides pre-start days', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(tab('Program'));
+    expect(screen.queryByText('Before you started')).not.toBeInTheDocument();
   });
 });

@@ -23,7 +23,8 @@ export function ProgramScreen({ openPlayer }: { openPlayer: () => void }) {
   const { settings, progress, sessions, today } = useStore();
   const d = useDerived();
   const [begin, sprintAlert] = useStartSession(openPlayer);
-  const [showNext, setShowNext] = useState(false);
+  const hiddenBefore = d.thisWeek.filter((x) => x.status === 'before').length;
+  const [showNext, setShowNext] = useState(() => hiddenBefore >= 4);
   const [sheet, setSheet] = useState<{ day: WeekDay; weekOffset: number } | null>(null);
   const [info, setInfo] = useState<'how' | 'weights' | null>(null);
 
@@ -40,10 +41,10 @@ export function ProgramScreen({ openPlayer }: { openPlayer: () => void }) {
       <>
         <span className="grid w-6 shrink-0 place-items-center">{<StatusIcon d={day} />}</span>
         <span className={cx('w-10 shrink-0 text-body', day.status === 'rest' || day.status === 'before' ? 'text-label-3' : 'text-label-2')}>{WEEKDAYS_SHORT[day.weekday]}</span>
-        <span className={cx('min-w-0 flex-1 text-body', isToday && 'font-semibold', (day.status === 'rest' || day.status === 'before') && 'text-label-3', day.status === 'missed' && 'text-label-2')}>
+        <span className={cx('min-w-0 flex-1 truncate text-body', isToday && 'font-semibold', (day.status === 'rest' || day.status === 'before') && 'text-label-3', day.status === 'missed' && 'text-label-2')}>
           {day.status === 'rest' ? 'Rest' : day.status === 'before' ? 'Before you started' : day.status === 'missed' ? 'Missed – no stress' : tt}
-          {isToday && <span className="ml-2 align-middle"><Chip accent>Today</Chip></span>}
         </span>
+        {isToday && <span className="shrink-0"><Chip accent>Today</Chip></span>}
         {day.status !== 'rest' && day.status !== 'missed' && day.status !== 'before' && <span className="tnum text-subhead text-label-2">{mins} min</span>}
         {tappable && day.status !== 'missed' && <Icon name="chevron-right" size={16} className="text-label-3" />}
       </>
@@ -76,8 +77,8 @@ export function ProgramScreen({ openPlayer }: { openPlayer: () => void }) {
         <p className="mt-1 text-footnote text-label-2">Program week {d.week}.</p>
       </Card>
 
-      <Section header="This week" footer="Recovery days keep you moving without digging into recovery.">
-        <Group>{d.thisWeek.map((day) => dayRow(day, 0))}</Group>
+      <Section header="This week" footer={hiddenBefore > 0 ? 'Your plan starts today.' : 'Recovery days keep you moving without digging into recovery.'}>
+        <Group>{d.thisWeek.filter((x) => x.status !== 'before').map((day) => dayRow(day, 0))}</Group>
       </Section>
 
       <Section header="Next week">

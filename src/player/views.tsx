@@ -83,7 +83,7 @@ export function Controls({ s, act, primary, hideSides }: { s: PlayerState; act: 
 }
 
 // ---------------- Get ready ----------------
-export function GetReadyView({ s, now, act }: { s: PlayerState; now: number; act: Act }) {
+export function GetReadyView({ s, now, act, tip }: { s: PlayerState; now: number; act: Act; tip?: ReactNode }) {
   const secs = Math.max(1, Math.ceil(timerRemainingMs(s, now) / 1000));
   const first = s.session.steps[1];
   const firstName = first?.type === 'timed' ? first.label : first?.type === 'work' ? s.session.exercises[first.ex].name : '';
@@ -98,6 +98,7 @@ export function GetReadyView({ s, now, act }: { s: PlayerState; now: number; act
         </Ring>
         <p className="mt-6 text-title-2">First up: {firstName}</p>
         {kg !== null && firstWork && <p className="mt-1 text-body text-label-2">Grab your {formatKg(kg)} kg dumbbells</p>}
+        {tip}
       </div>
       <div className="px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
         <Button variant="player" onClick={act.skipStep}>Start now</Button>
@@ -250,21 +251,13 @@ export function RestView({ s, now, act }: { s: PlayerState; now: number; act: Ac
   const nextRound = prevStep?.type === 'work' ? (st.kind === 'round' ? prevStep.round + 1 : prevStep.round) : 0;
   const nextKg = nextEx ? weightFor(s, nextEx) : null;
   const durMs = s.timer?.durMs ?? st.sec * 1000;
+  const step = st.sec <= 20 ? 5 : 15;
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 text-center">
-        <p className="mt-2 text-title-3 text-label-2">Rest</p>
-        <div className="mt-3 flex justify-center">
-          <Ring progress={durMs ? (rem * 1000) / durMs : 0} size={ringSize(56, 220)}>
-            <div role="timer" aria-live="off" className={cx('tnum font-semibold leading-none', lastThree ? 'text-accent' : 'text-label')} style={{ fontSize: 'min(18vw, 4.5rem)' }}>{formatClock(rem)}</div>
-          </Ring>
-        </div>
-        <div className="mt-4 flex justify-center gap-3">
-          <Button variant="grey" className="!h-11 !text-callout" onClick={() => act.adjustRest(-15)} aria-label="Shorten rest by 15 seconds">{'−'} 15 s</Button>
-          <Button variant="grey" className="!h-11 !text-callout" onClick={() => act.adjustRest(15)} aria-label="Add 15 seconds of rest">+ 15 s</Button>
-        </div>
+        <p className="mt-1 text-title-3 text-label-2">Rest</p>
         {prevEx && entry && !entry.skipped && (
-          <div className="mt-4 rounded-card bg-surface-2 p-3 text-left">
+          <div className="mt-2 rounded-card bg-surface-2 p-3 text-left">
             {entry.reps !== undefined ? (
               <div className="flex items-center justify-between gap-2">
                 <span className="text-callout text-label-2">Reps you did</span>
@@ -279,13 +272,22 @@ export function RestView({ s, now, act }: { s: PlayerState; now: number; act: Ac
             )}
           </div>
         )}
-        {nextEx && (
-          <p className="mt-3 text-subhead text-label-2">
-            Next: {nextEx.name} {'·'} Set {nextRound + 1} of {s.session.rounds}{nextKg !== null && nextEx.usesWeight ? ` · ${formatKg(nextKg)} kg` : ''}
-          </p>
-        )}
+        <div className="mt-3 flex justify-center">
+          <Ring progress={durMs ? (rem * 1000) / durMs : 0} size="min(56vw, 220px, 24dvh)">
+            <div role="timer" aria-live="off" className={cx('tnum font-semibold leading-none', lastThree ? 'text-accent' : 'text-label')} style={{ fontSize: 'min(18vw, 4.5rem, 8dvh)' }}>{formatClock(rem)}</div>
+          </Ring>
+        </div>
+        <div className="mt-3 flex justify-center gap-3">
+          <Button variant="grey" className="!h-11 !text-callout" disabled={rem <= step} onClick={() => act.adjustRest(-step)} aria-label={`Shorten rest by ${step} seconds`}>{'\u2212'} {step} s</Button>
+          <Button variant="grey" className="!h-11 !text-callout" onClick={() => act.adjustRest(step)} aria-label={`Add ${step} seconds of rest`}>+ {step} s</Button>
+        </div>
         {nextEx && <p className="sr-only-text">{prescription(nextEx, nextKg)}</p>}
       </div>
+      {nextEx && (
+        <p className="px-4 pt-2 text-center text-subhead text-label-2">
+          Next: {nextEx.name} {'\u00b7'} Set {nextRound + 1} of {s.session.rounds}{nextKg !== null && nextEx.usesWeight ? ` \u00b7 ${formatKg(nextKg)} kg` : ''}
+        </p>
+      )}
       <Controls s={s} act={act} primary={<Button variant="player" onClick={act.skipStep}>Skip rest</Button>} />
     </>
   );
@@ -317,14 +319,14 @@ export function TopBar({ s, timeLeft, onPause }: { s: PlayerState; timeLeft: num
   );
 }
 
-export function WeightSheetBody({ base, today, increment, max, onChange }: { base: number; today: number; increment: number; max: number | null; onChange: (kg: number) => void }) {
+export function WeightSheetBody({ base, today, increment, onChange }: { base: number; today: number; increment: number; onChange: (kg: number) => void }) {
   const [v, setV] = useState(today);
   const set = (n: number) => { const x = Math.round(n * 1000) / 1000; setV(x); onChange(x); };
   return (
     <div className="pb-2">
       <div className="flex items-center justify-between rounded-group bg-surface-2 px-4 py-2">
         <span className="text-body">Today{'’'}s weight</span>
-        <Stepper label="Today's weight" display={`${formatKg(v)} kg`} decDisabled={v - increment < increment} incDisabled={max !== null && v + increment > Math.max(max, base)} onDec={() => set(v - increment)} onInc={() => set(v + increment)} />
+        <Stepper label="Today's weight" display={`${formatKg(v)} kg`} decDisabled={v - increment < increment} incDisabled={v + increment > base} onDec={() => set(v - increment)} onInc={() => set(v + increment)} />
       </div>
       <p className="px-1 pt-2 text-footnote text-label-2">
         {v !== base ? `Just for today. Your current weight stays ${formatKg(base)} kg, and this session won’t count toward moving up.` : 'Change this if you only have lighter dumbbells handy. It applies to today only.'}

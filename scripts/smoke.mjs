@@ -38,6 +38,29 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
+  // 0. First-run layout at the installed app's heights (and SE): Start above the tab bar; rep logger visible at 320x568
+  for (const [w, h] of [[390, 844], [430, 932], [375, 667], [320, 568]]) {
+    const c = await browser.newContext({ ...devices['iPhone 14'], viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const pg = await c.newPage();
+    await pg.goto(URL);
+    await pg.getByRole('heading', { name: 'Today', level: 1 }).waitFor();
+    const sb = await pg.getByRole('button', { name: 'Start', exact: true }).boundingBox();
+    const tb = await pg.getByRole('tablist').boundingBox();
+    if (w !== 320) check(`first-run Start above tab bar at ${w}x${h}`, !!sb && !!tb && sb.y + sb.height <= tb.y, JSON.stringify({ startBottom: sb && sb.y + sb.height, tabTop: tb && tb.y }));
+    if (w === 320) {
+      await pg.getByRole('button', { name: 'Start', exact: true }).click();
+      await pg.getByRole('button', { name: 'Start now' }).click();
+      for (let i = 0; i < 10 && !(await pg.getByRole('button', { name: 'Done set' }).isVisible()); i++) await pg.getByRole('button', { name: 'Skip', exact: true }).click();
+      await pg.getByRole('button', { name: 'Done set' }).click();
+      await pg.getByText('Reps you did').waitFor();
+      await pg.waitForTimeout(400);
+      const plus = await pg.getByRole('button', { name: 'More reps' }).boundingBox();
+      const skip = await pg.getByRole('button', { name: 'Skip rest' }).boundingBox();
+      check('rep logger visible without scrolling at 320x568', !!plus && !!skip && plus.y + plus.height <= skip.y && plus.y >= 0, JSON.stringify({ plus, skip }));
+    }
+    await c.close();
+  }
+
   // 1. Today, first run
   await page.goto(URL);
   await page.getByRole('heading', { name: 'Today' }).waitFor();

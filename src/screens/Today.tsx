@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { diffDays, formatClock, formatDuration, formatEyebrow, WEEKDAYS_LONG, weekdayIndex } from '../engine/dates';
 import { formatKg } from '../engine/weights';
 import { countsAsSession } from '../engine/log';
@@ -21,16 +21,6 @@ import { InstallSheet } from './InstallSheet';
 import { useData } from './DataFlows';
 
 const DAY = 86_400_000;
-
-function useShortViewport(): boolean {
-  const [short, setShort] = useState(() => typeof window !== 'undefined' && window.innerHeight < 720);
-  useEffect(() => {
-    const on = () => setShort(window.innerHeight < 720);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-  return short;
-}
 
 function Dismiss({ onClick, label = 'Dismiss' }: { onClick: () => void; label?: string }) {
   return (
@@ -56,7 +46,6 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
   const [installOpen, setInstallOpen] = useState(false);
   const [aboutSafety, setAboutSafety] = useState(false);
   const [override, setOverrideKg] = useState<number | null>(null);
-  const short = useShortViewport();
 
   const session: GeneratedSession = d.session;
   const { eyebrow, title } = templateTitle(session.templateId);
@@ -80,8 +69,8 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
   if (showBackup) cards.push('backup');
   if (showInstall && cards.length < 2) cards.unshift('install');
   const visible = cards.slice(0, 2);
-  // On short screens (iPhone SE) two overlay cards shrink to one line so Start stays above the fold.
-  const compact = visible.length > 1 && short;
+  // Two overlay cards shrink to a compact form on every screen so Start stays above the fold.
+  const compact = visible.length > 1;
 
   const [begin, sprintAlert] = useStartSession(openPlayer);
   const tryStart = (bonus = false) => { begin(session, bonus, override); setOverrideKg(null); setOverview(false); };
@@ -109,10 +98,10 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
       case 'welcome':
         return compact ? (
           <Card key={c} tint className="mb-2 !py-2">
-            <div className="flex items-center gap-2">
-              <Icon name="hand-raised" solid size={22} className="shrink-0 text-accent" />
-              <p className="min-w-0 flex-1 truncate text-callout font-semibold">Welcome to Cadence</p>
-              <button type="button" className="min-h-tap whitespace-nowrap px-1 text-body text-accent active:opacity-40" onClick={() => goto('settings')}>Settings</button>
+            <div className="flex items-start gap-2">
+              <Icon name="hand-raised" solid size={22} className="mt-2.5 shrink-0 text-accent" />
+              <p className="min-w-0 flex-1 self-center line-clamp-2 text-callout font-semibold">You{'\u2019'}re all set</p>
+              <button type="button" className="min-h-tap whitespace-nowrap px-1 text-body text-accent active:opacity-40" onClick={() => goto('settings')}>Settings {'\u203a'}</button>
               <Dismiss onClick={() => store.setUi({ welcomeDismissed: true })} />
             </div>
           </Card>
@@ -137,10 +126,10 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
       case 'safety':
         return compact ? (
           <Card key={c} className="mb-2 !py-2">
-            <div className="flex items-center gap-2">
-              <Icon name="information-circle" size={22} className="shrink-0 text-accent" />
-              <p className="min-w-0 flex-1 truncate text-headline">Before you start</p>
-              <button type="button" className="min-h-tap whitespace-nowrap px-1 text-body text-accent active:opacity-40" onClick={() => setAboutSafety(true)}>Read</button>
+            <div className="flex items-start gap-2">
+              <Icon name="information-circle" size={22} className="mt-2.5 shrink-0 text-accent" />
+              <p className="min-w-0 flex-1 self-center line-clamp-2 text-callout font-semibold">Safety first</p>
+              <button type="button" className="min-h-tap whitespace-nowrap px-1 text-body text-accent active:opacity-40" onClick={() => setAboutSafety(true)}>Read {'\u203a'}</button>
               <Dismiss onClick={() => store.setUi({ safetyDismissed: true })} />
             </div>
           </Card>
@@ -228,7 +217,6 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
         <p className="mt-1 text-body text-label-2">
           Recovery is part of the program.{next ? ` Next up: ${templateTitle(next.templateId).title}, ${whenLabel(next.key, today)}.` : ''}
         </p>
-        <Button variant="grey" className="mx-auto mt-4 w-full" onClick={() => tryStart(true)}>Optional: {settings.sessionLengthMin}-min mobility</Button>
       </Card>
     );
   } else {
@@ -281,7 +269,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
           <p className="mt-1 text-subhead text-label-2">{meta}{session.weightKg !== null ? ` · ${formatKg(override ?? session.weightKg)} kg` : ''}</p>
           {session.weightKg !== null && (
             <div className="mt-4">
-              <WeightSheetBody base={session.weightCtx.baseKg} today={override ?? session.weightCtx.baseKg} increment={settings.incrementKg} max={settings.maxWeightKg} onChange={(kg) => setOverrideKg(kg === session.weightCtx.baseKg ? null : kg)} />
+              <WeightSheetBody base={session.weightCtx.baseKg} today={override ?? session.weightCtx.baseKg} increment={settings.incrementKg} onChange={(kg) => setOverrideKg(kg === session.weightCtx.baseKg ? null : kg)} />
             </div>
           )}
           <Section header={session.kind === 'strength' ? 'Exercises' : 'Plan'} footer="Tap an exercise to see form cues.">

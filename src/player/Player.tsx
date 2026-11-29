@@ -128,7 +128,12 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
     }
     if (!step) return null;
     switch (step.type) {
-      case 'getready': return <GetReadyView s={state} now={now} act={act} />;
+      case 'getready': return <GetReadyView s={state} now={now} act={act} tip={unavailable && !ui.wakeTipShown && !tipDismissed ? (
+        <div className="mt-3 flex items-center gap-2 rounded-full bg-fill-3 py-1.5 pl-4 pr-1 text-left text-footnote text-label-2" role="note">
+          <span className="flex-1">Screen might lock mid-set. Tip: Settings {'\u203a'} Display {'\u203a'} Auto-Lock.</span>
+          <button type="button" aria-label="Dismiss" className="grid size-8 place-items-center rounded-full active:bg-fill" onClick={() => { setTipDismissed(true); setUi({ wakeTipShown: true }); }}>{'\u2715'}</button>
+        </div>
+      ) : null} />;
       case 'rest': return <RestView s={state} now={now} act={act} />;
       case 'timed': return <AutoView s={state} now={now} act={act} cuesOpen={ui.cuesOpen} toggleCues={toggleCues} />;
       case 'work':
@@ -142,12 +147,6 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
     <div className="anim-sheet fixed inset-0 z-50 flex flex-col bg-canvas text-label" data-testid="player">
       <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pl-safe-l pr-safe-r">
         {!state.finished && <TopBar s={state} timeLeft={timeLeft} onPause={doPause} />}
-        {!state.finished && unavailable && !ui.wakeTipShown && !tipDismissed && (
-          <div className="mx-4 mt-2 flex items-center gap-2 rounded-full bg-fill-3 py-1.5 pl-4 pr-1 text-footnote text-label-2" role="note">
-            <span className="flex-1">Screen might lock mid-set. Tip: Settings {'›'} Display {'›'} Auto-Lock.</span>
-            <button type="button" aria-label="Dismiss" className="grid size-8 place-items-center rounded-full active:bg-fill" onClick={() => { setTipDismissed(true); setUi({ wakeTipShown: true }); }}>{'✕'}</button>
-          </div>
-        )}
         <div key={state.idx} className="anim-step flex min-h-0 flex-1 flex-col">{body}</div>
         {undo && !state.finished && (
           <div role="status" className="pointer-events-auto absolute inset-x-4 bottom-[calc(max(env(safe-area-inset-bottom),16px)+88px)] mx-auto flex max-w-[448px] items-center justify-between rounded-full bg-label px-4 py-2.5 text-subhead text-canvas shadow-float">
@@ -158,11 +157,11 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
       </div>
 
       {paused && !state.finished && (
-        <div className="anim-fade absolute inset-0 z-20 flex flex-col bg-scrim" role="dialog" aria-modal="true" aria-label="Paused">
+        <div className="anim-fade absolute inset-0 z-20 flex flex-col bg-canvas/85 backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-canvas" role="dialog" aria-modal="true" aria-label="Paused">
           <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col justify-end px-4 pb-[max(env(safe-area-inset-bottom),16px)]">
-            <div className="mb-auto mt-[30vh] text-center text-white">
-              <h2 className="text-title-2" data-autofocus tabIndex={-1}>Paused</h2>
-              <p className="mt-1 text-subhead opacity-80">{unitsOf(state).done} of {unitsOf(state).total} {unitsOf(state).label} {'·'} {Math.ceil(timeLeft / 60)} min left</p>
+            <div className="mb-auto mt-[30vh] text-center text-label">
+              <h2 className="text-title-1" data-autofocus tabIndex={-1}>Paused</h2>
+              <p className="mt-1 text-subhead text-label-2">{unitsOf(state).done} of {unitsOf(state).total} {unitsOf(state).label} {'·'} {Math.ceil(timeLeft / 60)} min left</p>
             </div>
             <Button variant="player" onClick={() => apply((s, t) => resume(s, t))}>Resume</Button>
             <div className="mt-3 overflow-hidden rounded-btn bg-surface">
@@ -180,7 +179,7 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
 
       <Sheet open={weightOpen} onClose={() => setWeightOpen(false)} title="Today's weight" z="z-[70]" action={<button type="button" className="min-h-tap px-2 text-body font-semibold text-accent" onClick={() => setWeightOpen(false)}>Done</button>}>
         <WeightSheetBody
-          base={state.session.weightCtx.baseKg} today={state.overrideKg ?? state.session.weightCtx.baseKg} increment={settings.incrementKg} max={settings.maxWeightKg}
+          base={state.session.weightCtx.baseKg} today={state.overrideKg ?? state.session.weightCtx.baseKg} increment={settings.incrementKg}
           onChange={(kg) => apply((s) => setOverride(s, kg === s.session.weightCtx.baseKg ? null : kg))}
         />
       </Sheet>

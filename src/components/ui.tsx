@@ -92,7 +92,7 @@ export function Row({
         </div>
       ) : (
         <>
-          {label !== undefined && <span className={cx('text-body', centered ? 'flex-1 text-center' : 'min-w-0 flex-1 whitespace-nowrap', destructive && 'text-danger')}>{label}</span>}
+          {label !== undefined && <span className={cx('text-body', centered ? 'flex-1 text-center' : 'min-w-0 flex-1', destructive && 'text-danger')}>{label}</span>}
           {value !== undefined && <span className="text-body text-label-2">{value}</span>}
           {children}
         </>
@@ -129,23 +129,23 @@ export function Switch({ label, checked, onChange, disabled, icon, iconColor }: 
 
 export function Segmented<T extends string | number>({
   label, options, value, onChange, className, labelFor,
-}: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void; className?: string; labelFor?: (v: T) => string }) {
-  const idx = Math.max(0, options.indexOf(value));
+}: { label: string; options: readonly T[]; value: T | null; onChange: (v: T) => void; className?: string; labelFor?: (v: T) => string }) {
+  const idx = value === null ? -1 : options.indexOf(value);
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); onChange(options[Math.min(options.length - 1, idx + 1)]); }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); onChange(options[Math.max(0, idx - 1)]); }
   };
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className={cx('relative grid h-[32px] rounded-control bg-fill-3 p-[2px]', className)} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="radiogroup" aria-label={label} onKeyDown={onKey} className={cx('relative grid h-[32px] shrink-0 rounded-control bg-fill-3 p-[2px]', className)} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       <span
-        aria-hidden className="absolute bottom-[2px] top-[2px] rounded-[7px] bg-white shadow-thumb transition-transform duration-[250ms] ease-ios dark:bg-[#636366]"
-        style={{ width: `calc((100% - 4px) / ${options.length})`, left: 2, transform: `translateX(${idx * 100}%)` }}
+        aria-hidden className={cx('absolute bottom-[2px] top-[2px] rounded-[7px] bg-white shadow-thumb transition-transform duration-[250ms] ease-ios dark:bg-[#636366]', idx < 0 && 'opacity-0')}
+        style={{ width: `calc((100% - 4px) / ${options.length})`, left: 2, transform: `translateX(${Math.max(0, idx) * 100}%)` }}
       />
       {options.map((o) => {
         const sel = o === value;
         return (
           <button
-            key={String(o)} type="button" role="radio" aria-checked={sel} tabIndex={sel ? 0 : -1} onClick={() => onChange(o)}
+            key={String(o)} type="button" role="radio" aria-checked={sel} tabIndex={sel || (idx < 0 && o === options[0]) ? 0 : -1} onClick={() => onChange(o)}
             className={cx('relative z-10 text-[13px] before:absolute before:-inset-y-2 before:inset-x-0 before:content-[""]', sel ? 'font-semibold' : 'font-medium')}
           >
             {labelFor ? labelFor(o) : String(o)}
@@ -162,7 +162,7 @@ export function Stepper({
   label: string; display: string; onDec: () => void; onInc: () => void; decDisabled?: boolean; incDisabled?: boolean; decLabel?: string; incLabel?: string; className?: string;
 }) {
   return (
-    <div role="group" aria-label={`${label}, ${display}`} className={cx('flex items-center gap-3', className)}>
+    <div role="group" aria-label={`${label}, ${display}`} className={cx('flex shrink-0 items-center gap-3', className)}>
       <span aria-live="polite" className="tnum min-w-[4.5rem] text-right text-body text-label-2">{display}</span>
       <div className="relative flex h-[32px] w-[94px] rounded-[8px] bg-fill-3">
         <button type="button" aria-label={decLabel ?? `Decrease ${label.toLowerCase()}`} disabled={decDisabled} onClick={onDec}
@@ -238,7 +238,7 @@ export function Sheet({
   const drag = useRef<{ y: number; t: number } | null>(null);
   useOverlay(open, onClose, ref);
   if (!open) return null;
-  const down = (e: React.PointerEvent) => { drag.current = { y: e.clientY, t: performance.now() }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); };
+  const down = (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; drag.current = { y: e.clientY, t: performance.now() }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); };
   const move = (e: React.PointerEvent) => { if (drag.current) setDy(Math.max(0, e.clientY - drag.current.y)); };
   const up = () => {
     if (!drag.current) return;

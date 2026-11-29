@@ -108,7 +108,7 @@ export function Completion({
                       <div className="mt-3">
                         <Segmented
                           label={`${ex.name} feel`} options={['too_easy', 'just_right', 'too_hard'] as const}
-                          value={(per[exIdx] ?? rating ?? 'just_right') as Rating}
+                          value={(per[exIdx] ?? rating ?? null) as Rating | null}
                           labelFor={(v) => (v === 'too_easy' ? 'Easy' : v === 'just_right' ? 'Right' : 'Hard')}
                           onChange={(v) => setPer({ ...per, [exIdx]: v })}
                         />
