@@ -1420,3 +1420,237 @@ iOS current and current−1, Safari tab **and** installed Home Screen app, light
 3. **Today's weight** override (7.1) – how the engine treats a session done at a lower weight – physio.
 4. Training days lower bound (3?) and whether optional mobility on rest days exists – physio.
 5. Program timeline length for the chart (N weeks) and phase names – physio.
+
+---
+
+## 15. Brand refresh (v1.1)
+
+Source: user-supplied identity in `design/brand/` (`logo-short-cdnc.jpg`, `logo-long-bw.jpg`, `brand-reference.jpg`) and
+PM decisions 14–16. This section **supersedes** §2.2 (Ember orange), §2.3 (ring-and-dot icon) and the accent rows of
+§3.2/§3.3. Everything else in this spec (layout, components, motion, copy voice) stands.
+
+Palette: **Shadow `#000000`**, **Lime `#E1FF00`**, **Blue `#0732D1`**. Ember orange (`#C2410C` / `#FF8A4C`) is retired everywhere,
+including the Settings icon tiles and the old icon art.
+
+Tone note: the reference sheet is a running-club campaign ("Own the streets, break your limits"). The app keeps the calm voice from
+§2.1 and §12. Here the brand shows up as **colour, the wordmark and one graphic motif**, not as louder copy.
+
+### 15.1 Colour system (contrast-safe)
+
+**The rule:** Lime is a **fill**, never text or thin lines on light backgrounds (lime on white is 1.13:1). Blue is the **light-mode
+tint** and is never used for text or lines on dark backgrounds (blue on `#1C1C1E` is 1.93:1). So the app uses two roles:
+
+| Role | Token | Light | Dark | Used for |
+|---|---|---|---|---|
+| **Call to action** | `cta` / `on-cta` | Lime `#E1FF00` / Shadow `#000` | Lime / Shadow | Primary and player buttons only (Start, Done set, Skip rest, Resume, Save, Restore backup) |
+| **Tint** | `accent` / `on-accent` | Blue `#0732D1` / `#FFFFFF` | Lime `#E1FF00` / `#000000` | Links, plain buttons, active tab, rings, progress bars, chart "You" line, selected states, week-strip done, chips, focus rings, switch-on |
+| Tint soft | `accent-soft` | Blue at 10% | Lime at 16% | Tinted cards and buttons, accent chips |
+| Success | `success` | = `accent` | = `accent` | Completed checks. System green is retired, so there are only three brand hues plus red. |
+| Switch on | `switch-on` / `switch-knob-on` | Blue / `#FFFFFF` | Lime / `#000000` | iOS switch track and knob when on (a white knob on lime fails at 1.13:1) |
+| Destructive | `danger` | `#D70015` | `#FF453A` | Unchanged |
+| Neutrals | `bg`, `surface`, `surface-2`, `canvas`, `label*`, `separator`, `fill*` | unchanged (§3.2) | unchanged: `bg`/`canvas` are **true black `#000`**, which already matches Shadow | — |
+
+**Dark canvas decision:** yes, true black (`#000`) for `bg` and `canvas`. Surfaces stay iOS `#1C1C1E` / `#2C2C2E` so cards still read as cards.
+
+**Workout player is always Shadow (dark).** Render the player, the completion screen and the launch screen with the dark token set
+whatever the system appearance. That gives lime rings and lime CTAs on black: the most glanceable combination available (18.5:1), and the
+brand's signature look, at the moment the user is mid-set. Implement as a `.theme-shadow` class that redefines the dark variables
+(below) and goes on the player root. Replace the last two hard-coded `dark:` utilities with tokens: the segmented thumb uses
+`bg-[rgb(var(--thumb))]` (the variable already exists), and the tab bar ring uses `ring-[var(--hairline)]`. That way the forced theme
+needs no media query.
+
+```css
+/* src/index.css – replace the accent block of §3.2 */
+:root {
+  --accent: 7 50 209;      --on-accent: 255 255 255;   /* Blue tint */
+  --cta: 225 255 0;        --on-cta: 0 0 0;            /* Lime fill, Shadow text */
+  --success: 7 50 209;
+  --switch-on: 7 50 209;   --switch-knob-on: 255 255 255;
+  --accent-soft-alpha: 0.10;
+  --cta-edge: inset 0 0 0 1px rgb(0 0 0 / 0.10);       /* gives lime a defined edge on white */
+  --hairline: rgb(0 0 0 / 0.05);
+}
+@media (prefers-color-scheme: dark) { :root:not(.theme-light) { /* same values as .theme-shadow */ } }
+.theme-shadow, :root.theme-dark {
+  --bg: 0 0 0; --surface: 28 28 30; --surface-2: 44 44 46; --canvas: 0 0 0;
+  --label: 255 255 255; --label-2: 152 152 157; --label-3: 99 99 102;
+  --separator: rgb(84 84 88 / 0.6);
+  --fill: rgb(120 120 128 / 0.36); --fill-2: rgb(120 120 128 / 0.32); --fill-3: rgb(118 118 128 / 0.24);
+  --scrim: rgb(0 0 0 / 0.60); --thumb: 99 99 102; --danger: 255 69 58;
+  --accent: 225 255 0;     --on-accent: 0 0 0;
+  --cta: 225 255 0;        --on-cta: 0 0 0;
+  --success: 225 255 0;
+  --switch-on: 225 255 0;  --switch-knob-on: 0 0 0;
+  --accent-soft-alpha: 0.16;
+  --cta-edge: none;
+  --hairline: rgb(255 255 255 / 0.10);
+  color-scheme: dark;
+}
+```
+(Put the dark block's declarations in one place, e.g. a `@layer` mixin or a duplicated block. What matters is that the media query
+and `.theme-shadow` produce identical values.)
+
+Tailwind additions: `cta: rgb('cta')`, `'on-cta': rgb('on-cta')`. Component changes:
+- `Button` `primary` and `player` variants: `bg-cta text-on-cta shadow-[var(--cta-edge)]` (was `bg-accent text-on-accent`).
+  Pressed state: `active:brightness-95` (lime blows out at 90%).
+- `.ios-switch:checked::after { background: rgb(var(--switch-knob-on)); }`.
+- Focus ring: `outline: 2px solid rgb(var(--accent))`. That's Blue on light (8.8:1 vs white) and Lime on dark (15:1 vs `#1C1C1E`).
+- Completion check: `bg-accent-soft text-accent` (was success green).
+- Week strip / 8-week grid: done = `bg-accent text-on-accent`; partial = `bg-accent/50`.
+- Settings icon tiles: Workout = Blue `#0732D1` (white glyph); Install = Lime `#E1FF00` with a **black** glyph; Data and Restore = `#8E8E93`
+  (avoids two competing blues); Reset stays red.
+
+**Contrast check (WCAG 2.2 AA: 4.5:1 text, 3:1 large text and UI parts). All pass:**
+
+| Pair | Ratio | Where |
+|---|---|---|
+| Shadow on Lime | 18.51 | CTA text (both modes); on-accent in dark |
+| White on Blue | 8.80 | on-accent in light; icon tile glyph; switch knob |
+| Blue on White / on `#F2F2F7` | 8.80 / 7.89 | Links, tab active, rings, chart line (light) |
+| Blue on Blue-soft (`#E6EAFA`) | 7.34 | Tinted buttons and chips (light) |
+| Lime on Black / `#1C1C1E` / `#2C2C2E` | 18.51 / 14.99 / 12.28 | Tint, rings, chart line (dark) |
+| Lime on Lime-soft over `#1C1C1E` (`#3C4019`) | 9.54 | Tinted buttons and chips (dark) |
+| White on Lime-soft (`#3C4019`) | 10.83 | Text in tinted cards (dark) |
+| Lime track vs off track (`#39393D`) | 10.13 | Switch state (dark) |
+| Blue track vs off track (≈`#E3E3E8`) | 6.88 | Switch state (light) |
+| Black knob on Lime | 18.51 | Switch knob (dark) |
+| Lime fill vs White | 1.13 **(edge)** | CTA on white cards: the black label identifies the control, and `--cta-edge` adds a 10% black hairline for shape. It never carries meaning by colour alone. |
+| **Never used** | — | Lime text/lines on white or `#F2F2F7` (1.13 / 1.02); Blue text/lines on black, `#1C1C1E` or `#2C2C2E` (2.39 / 1.93 / 1.58) |
+
+**Chart (§6.3):** "You" = `stroke-accent` (Blue / Lime), recommended = `stroke-label-2` dashed (unchanged), today dot `fill-accent` with
+`fill-accent/20` halo, gridlines `stroke-separator`.
+
+**theme-color:**
+```html
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#000000">
+```
+Manifest: `"theme_color": "#000000"`, `"background_color": "#000000"`. Status bar style stays `default` (§3.5).
+
+### 15.2 Wordmark ("CADENCE." long form)
+
+Asset: `src/assets/brand/cadence-wordmark.svg`. Traced viewBox `0 0 1008 138`, aspect **7.3:1**, `fill="currentColor"`. It's
+monochrome only: **black on light, white on dark** (`text-label`). Never lime on white, never blue on black, never outlined, stretched
+or recoloured per letter. Clear space on all sides is at least the height of the full stop (≈0.3 × wordmark height).
+
+| Placement | Size (CSS px) | Treatment |
+|---|---|---|
+| **Today: navigation bar, always** | height **16 px** (≈117 px wide), centred in the 44 px nav bar | Today's nav bar is empty until collapse, so this adds **zero height** and doesn't affect the first-run Start budget (DESIGN_REVIEW R-P1-1). When the large title collapses, the wordmark **stays** and the inline "Today" text is not shown on this tab. Inline SVG with `role="img" aria-label="Cadence"`. |
+| Today: large title | unchanged | "Today" stays as the `<h1>`, with the date eyebrow above it. It's the screen name and VoiceOver landmark. The wordmark doesn't replace it. |
+| Other tabs | none | Program, Progress and Settings keep their plain titles. Restraint: one brand moment per screen, maximum. |
+| Settings › About | height 14 px | Replaces the "Version" row label area: a row with the wordmark on the left and `1.0.0` as the value. |
+| Launch screen | width 50% of device width | §15.4 |
+| Completion screen (player, Shadow theme) | height 14 px, white, `opacity-60`, `mt-6` under the stats | A quiet signature on the one screen people might screenshot. |
+
+Don't use the wordmark inside buttons, cards, the tab bar or the install banner (the banner uses the app icon).
+
+### 15.3 App icon ("CDNC." on Blue)
+
+Asset: `src/assets/brand/cdnc-mark.svg` (traced viewBox `0 0 2198 510`, aspect **4.31:1**). Master icon SVG,
+`public/icon.svg` (1024 × 1024, square, full bleed; iOS applies its own corner mask):
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#0732D1"/>
+  <!-- CDNC. mark: width 72% (737 px), height 737/4.31 = 171 px, centred -->
+  <svg x="143.5" y="426.5" width="737" height="171" viewBox="0 0 2198 510" fill="#E1FF00">
+    <path d="…paths from cdnc-mark.svg…"/>
+  </svg>
+</svg>
+```
+
+- **Safe zone:** the mark's bounding-box corners sit at 0.370 × the icon width from the centre, inside the maskable 80% circle (0.40).
+  One artwork therefore serves `any` and `maskable`, and the apple-touch-icon. At 76% width the dot touches the circle, so don't go above 72%.
+- No gradient, no shadow, no outline. Flat Lime on flat Blue (Lime on Blue = 7.76:1, so it reads at small sizes).
+- Exports (PNG, sRGB, **opaque**, square corners), from the same SVG:
+
+| File | Size | Manifest purpose |
+|---|---|---|
+| `apple-touch-icon.png` | 180 × 180 | iOS Home Screen |
+| `icon-192.png`, `icon-512.png` | 192, 512 | `any` |
+| `icon-maskable-192.png`, `icon-maskable-512.png` | 192, 512 | `maskable` |
+
+- **Favicon:** CDNC. is about 7 px tall at 32 px, which is illegible. `public/favicon.svg` uses the **first "C" glyph** of the same
+  trace (`src/assets/brand/c-glyph.svg`, viewBox `0 0 443 510`) in Lime, height 56% of the tile, centred on a Blue square with
+  `rx` = 22% of the tile. Also export `favicon-32.png` for non-SVG browsers. Note: the reference sheet's palette tiles show a different stylised "C"
+  monogram. PM decision 16 chose CDNC. for the app icon, so the favicon uses the C from CDNC. to stay consistent.
+- Preview (with the safe-zone guide drawn): `design/brand/trace/icon-preview-512.png`.
+
+### 15.4 iOS launch (splash) screen
+
+iOS ignores the manifest for standalone launch images and shows a blank screen in `background_color` unless
+`apple-touch-startup-image` links match the device exactly. Ship them for current iPhones:
+
+- **Design:** Shadow `#000` background, **white** wordmark, width **50% of the device's CSS width**, centred horizontally, vertical centre
+  at **46%** of the height (optical centre). Nothing else: no tagline, no spinner. It's the same art in both appearances, because the app
+  shell paints `bg` immediately after launch, and the black-to-light transition is brief and on-brand. Optional enhancement: a white/black
+  variant per size with `and (prefers-color-scheme: light)` added to the media query. Only keep it if on-device QA shows iOS honours
+  it; otherwise ship black only.
+- **Sizes** (portrait; `public/splash/launch-{W}x{H}.png`). Media query template:
+  `(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {r}) and (orientation: portrait)`
+
+| Devices | CSS w × h @ ratio | PNG |
+|---|---|---|
+| iPhone 16 Pro Max, 17 Pro Max | 440 × 956 @3 | 1320 × 2868 |
+| iPhone Air *(verify on device)* | 420 × 912 @3 | 1260 × 2736 |
+| iPhone 16 Pro, 17, 17 Pro | 402 × 874 @3 | 1206 × 2622 |
+| iPhone 14 Pro Max, 15 Plus/Pro Max, 16 Plus | 430 × 932 @3 | 1290 × 2796 |
+| iPhone 14 Pro, 15, 15 Pro, 16 | 393 × 852 @3 | 1179 × 2556 |
+| iPhone 12/13/14, 12/13 Pro, 16e | 390 × 844 @3 | 1170 × 2532 |
+| iPhone 12/13 Pro Max, 14 Plus | 428 × 926 @3 | 1284 × 2778 |
+| iPhone X/XS/11 Pro, 12/13 mini | 375 × 812 @3 | 1125 × 2436 |
+| iPhone XR/11 | 414 × 896 @2 | 828 × 1792 |
+| iPhone XS Max/11 Pro Max | 414 × 896 @3 | 1242 × 2688 |
+| iPhone SE 2/3, 8 | 375 × 667 @2 | 750 × 1334 |
+
+Example: `<link rel="apple-touch-startup-image" href="./splash/launch-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">`.
+Unmatched devices fall back to a black screen, which is acceptable. Keep each PNG under about 150 KB (8-bit palette PNG; it's two colours).
+
+### 15.5 Graphic motif: speed stripes (restrained)
+
+From the reference, use **one** motif: the slanted hatch ("///" speed stripes). Skip the photography, the track-lane curves, the grunge
+textures and the giant type. They'd clutter a 10-minute utility.
+
+Component `SpeedStripes` (`aria-hidden`, purely decorative): `n` parallelograms, each `w-[5px] h-[18px]`, gap 4 px, `skew-x-[-24deg]`,
+colour `bg-accent` (Blue on light, Lime on dark). Two uses only:
+
+1. **Today hero, top-right corner:** 4 stripes at `absolute right-5 top-5`. Move "Week 1" into the eyebrow
+   (`STRENGTH · UPPER A · WEEK 1`) to make room. Hidden in the done and rest-day states (calm states stay calm).
+2. **Completion screen** (Shadow theme): 7 lime stripes in a row centred above the "Session done" title, `mt-4`. On appear, they slide 16 px
+   left to right with a staggered fade (30 ms per stripe, 300 ms total, `ease-ios-out`). With reduced motion they're static.
+
+Nowhere else: no stripes in lists, Settings, Progress, sheets or the tab bar. The wordmark's italic slant is the second echo of the
+motif, so no other italics are introduced.
+
+### 15.6 Asset production
+
+1. **Trace** (one-off, committed outputs): `python3 -m pip install potracer pillow`, then
+   `python3 -I design/brand/trace/trace_brand.py design/brand src/assets/brand`. The prototype script is already in the repo. It upscales
+   2×, blurs 1.2 px and thresholds at 50% before potrace (`turdsize=20, alphamax=1.0, opticurve`), crops to the ink bounds and writes
+   single-path, `fill="currentColor"`, `fill-rule="evenodd"` SVGs:
+   - `src/assets/brand/cadence-wordmark.svg` (left/black half of `logo-long-bw.jpg`)
+   - `src/assets/brand/cdnc-mark.svg`
+   - `src/assets/brand/c-glyph.svg` (first outline of the CDNC. trace)
+   Then run each through SVGO (`npx svgo --multipass -p 1`) and check against `design/brand/trace/trace-preview.png`. Expected: wordmark
+   11 outlines, CDNC. 7 outlines, with no stray specks or boxed backgrounds. If a counter fills in, lower the threshold to 110.
+2. **Use in React:** `import wordmark from '../assets/brand/cadence-wordmark.svg?raw'` and inject it into a `<span>` sized by height, so
+   `currentColor` follows `text-label`. Don't use `<img>`, which can't inherit colour.
+3. **Raster outputs:** extend `scripts/generate-icons.mjs` (it already renders with Playwright's Chromium) to (a) build
+   `public/icon.svg` from the template in §15.3 and render the 5 icon PNGs plus `favicon-32.png`, and (b) render the 11 launch PNGs from §15.4
+   (HTML page: black body, wordmark `<svg>` at 50% width, positioned at 46% height, `deviceScaleFactor` = ratio). ImageMagick here has
+   no SVG delegate, so don't use it for SVG rendering.
+4. Update `index.html` (startup-image links, theme-color) and `manifest.webmanifest` (`theme_color`, `background_color` = `#000000`).
+5. Delete the retired assets: the old ring-and-dot `favicon.svg` art and any `#C2410C`, `#FF8A4C`, `#B83A0A` or `#F26A1B` literals
+   (`grep -rn "C2410C\|FF8A4C\|B83A0A\|F26A1B" src public index.html` should come back empty).
+
+### 15.7 Brand QA additions (extend §13)
+
+- [ ] No lime text or lines on light surfaces; no blue text or lines on dark surfaces (spot-check every screen in both modes).
+- [ ] All CTAs are lime with black labels in both modes; the light-mode CTA has a visible edge on white cards.
+- [ ] The player, completion and launch screens are Shadow (black) even when the phone is in light mode.
+- [ ] Switch on-state: blue with white knob (light), lime with black knob (dark); native haptic still fires on iOS.
+- [ ] Wordmark: crisp at 16 px in the Today nav bar, black/white only, stays when the title collapses, and the first-run Start budget is unchanged
+      (re-run the DESIGN_REVIEW size matrix including 375×553).
+- [ ] Home Screen icon: lime CDNC. centred on blue, no white edges, survives the maskable preview (maskable.app) with the dot inside the circle.
+- [ ] Launch image shows on at least an iPhone 15/16 and an SE when opened from the Home Screen (delete and re-add the app to refresh the cache).
+- [ ] No Ember orange left anywhere (grep from §15.6 step 5).
