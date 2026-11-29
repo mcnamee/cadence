@@ -4,6 +4,7 @@ import { diffDays, dayKey } from '../engine/dates';
 import { GROUP_IDS, type DaysPerWeek, type GroupId } from '../engine/types';
 import { formatKg } from '../engine/weights';
 import { Screen } from '../components/Screen';
+import { Wordmark } from '../components/Brand';
 import { Group, Row, Section, Segmented, Sheet, Stepper, Switch } from '../components/ui';
 import { groupLabel } from '../lib/format';
 import { isStandalone } from '../lib/platform';
@@ -52,24 +53,24 @@ export function SettingsScreen() {
     <Screen title="Settings">
       {(firstRun || sessions.length === 0) && (
         <Section className="mt-2" footer="Used Cadence before? Bring your history back.">
-          <Group><Row icon="arrow-down-tray" iconColor="#007AFF" label="Restore from a backup" chevron onClick={data.chooseImport} /></Group>
+          <Group><Row icon="arrow-down-tray" iconColor="#8E8E93" label="Restore from a backup" chevron onClick={data.chooseImport} /></Group>
         </Section>
       )}
       {showInstall && (
         <Section footer="Install Cadence for full screen and offline use.">
-          <Group><Row icon="plus-square" iconColor="#34C759" label="Add to Home Screen" chevron onClick={() => setInstall(true)} /></Group>
+          <Group><Row icon="plus-square" iconColor="#E1FF00" iconDark label="Add to Home Screen" chevron onClick={() => setInstall(true)} /></Group>
         </Section>
       )}
 
       <Section header="Workout" footer="Seven days includes light recovery sessions, so you won't burn out." className={showInstall || firstRun || sessions.length === 0 ? '' : 'mt-2'}>
         <Group>
-          <Row icon="clock" iconColor="#C2410C" label="Session length">
+          <Row icon="clock" iconColor="#0732D1" label="Session length">
             <Segmented label="Session length" options={[5, 10] as const} value={s.sessionLengthMin} onChange={(v) => store.updateSettings({ sessionLengthMin: v })} labelFor={(v) => `${v} min`} className="w-[148px]" />
           </Row>
-          <Row icon="calendar-days" iconColor="#C2410C" label="Training days per week" stacked>
+          <Row icon="calendar-days" iconColor="#0732D1" label="Training days per week" stacked>
             <Segmented label="Training days per week" options={DAYS_OPTIONS} value={s.daysPerWeek} onChange={(v) => store.updateSettings({ daysPerWeek: v })} />
           </Row>
-          <Switch icon="speaker-wave" iconColor="#C2410C" label="Timer sounds" checked={s.timerSounds} onChange={(v) => store.updateSettings({ timerSounds: v })} />
+          <Switch icon="speaker-wave" iconColor="#0732D1" label="Timer sounds" checked={s.timerSounds} onChange={(v) => store.updateSettings({ timerSounds: v })} />
         </Group>
       </Section>
 
@@ -100,8 +101,8 @@ export function SettingsScreen() {
 
       <Section header="Data" footer={`Your data lives only on this device. Last backup: ${backupText(ui.lastBackupAt, now)}.`}>
         <Group>
-          <Row icon="arrow-up-on-square" iconColor="#007AFF" label="Export backup" chevron onClick={() => void data.exportNow()} />
-          <Row icon="arrow-down-tray" iconColor="#007AFF" label="Import backup" chevron onClick={data.chooseImport} />
+          <Row icon="arrow-up-on-square" iconColor="#8E8E93" label="Export backup" chevron onClick={() => void data.exportNow()} />
+          <Row icon="arrow-down-tray" iconColor="#8E8E93" label="Import backup" chevron onClick={data.chooseImport} />
         </Group>
       </Section>
 
@@ -112,7 +113,7 @@ export function SettingsScreen() {
       <Section header="About" footer="Cadence isn't medical advice. Stop if something hurts and check with a health professional.">
         <Group>
           <Row label="Program" value="by a physio" />
-          <Row label="Version" value={pkg.version} />
+          <Row label={<Wordmark height={14} />} value={pkg.version} />
           <Row label="About & safety" chevron onClick={() => setAbout(true)} />
         </Group>
       </Section>

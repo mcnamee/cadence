@@ -7,7 +7,7 @@ export default {
       colors: {
         bg: rgb('bg'), surface: rgb('surface'), 'surface-2': rgb('surface-2'), canvas: rgb('canvas'),
         label: rgb('label'), 'label-2': rgb('label-2'), 'label-3': rgb('label-3'),
-        accent: rgb('accent'), 'on-accent': rgb('on-accent'),
+        accent: rgb('accent'), 'on-accent': rgb('on-accent'), cta: rgb('cta'), 'on-cta': rgb('on-cta'),
         success: rgb('success'), 'switch-on': rgb('switch-on'), danger: rgb('danger'),
         separator: 'var(--separator)', fill: 'var(--fill)', 'fill-2': 'var(--fill-2)', 'fill-3': 'var(--fill-3)',
         scrim: 'var(--scrim)',

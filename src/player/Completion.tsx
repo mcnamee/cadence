@@ -4,6 +4,7 @@ import { exerciseById } from '../engine/program';
 import type { Rating } from '../engine/types';
 import { Icon } from '../components/icons';
 import { Button, cx, Segmented, Stepper } from '../components/ui';
+import { SpeedStripes, Wordmark } from '../components/Brand';
 import { formatKg } from '../engine/weights';
 import { buildLog, elapsedMs, setReps, unitsOf, weightFor, type PlayerState } from './machine';
 import { computeStreak } from '../engine/streak';
@@ -42,7 +43,8 @@ export function Completion({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-[calc(env(safe-area-inset-top)+24px)] text-center">
-        <div className="anim-pulse mx-auto grid size-[72px] place-items-center rounded-full bg-success/15 text-success">
+        <SpeedStripes n={7} animate className="mb-4" />
+        <div className="anim-pulse mx-auto grid size-[72px] place-items-center rounded-full bg-accent-soft text-accent">
           <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path className="anim-check" d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
@@ -52,6 +54,7 @@ export function Completion({
         {!s.bonus && streak >= 2 && countsAsSession(preview) && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-callout text-accent"><Icon name="fire" solid size={18} />{streak}-day streak</p>
         )}
+        <div className="mt-6 flex justify-center opacity-60"><Wordmark height={14} /></div>
 
         <h2 className="mt-8 text-left text-headline">How did that feel?</h2>
         <div role="radiogroup" aria-label="How did that feel?" className="mt-2 grid grid-cols-3 gap-2">

@@ -144,7 +144,7 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
   })();
 
   return (
-    <div className="anim-sheet fixed inset-0 z-50 flex flex-col bg-canvas text-label" data-testid="player">
+    <div className="theme-shadow anim-sheet fixed inset-0 z-50 flex flex-col bg-canvas text-label" data-testid="player">
       <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pl-safe-l pr-safe-r">
         {!state.finished && <TopBar s={state} timeLeft={timeLeft} onPause={doPause} />}
         <div key={state.idx} className="anim-step flex min-h-0 flex-1 flex-col">{body}</div>

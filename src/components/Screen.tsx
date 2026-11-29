@@ -5,7 +5,7 @@ import { Icon, type IconName } from './icons';
 export const ScrollRoot = createContext<RefObject<HTMLElement | null> | null>(null);
 
 /** iOS-style screen: sticky inline nav bar that fades in as the large title scrolls away. */
-export function Screen({ title, eyebrow, children, banner }: { title: string; eyebrow?: string; children: ReactNode; banner?: ReactNode }) {
+export function Screen({ title, eyebrow, children, banner, navLogo }: { title: string; eyebrow?: string; children: ReactNode; banner?: ReactNode; navLogo?: ReactNode }) {
   const root = useContext(ScrollRoot);
   const titleRef = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
@@ -24,7 +24,7 @@ export function Screen({ title, eyebrow, children, banner }: { title: string; ey
         className={cx('sticky top-0 z-20 pt-safe-t transition-colors duration-150', collapsed ? 'bg-bg/80 backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-bg' : 'bg-transparent')}
       >
         <div className="relative grid h-11 place-items-center">
-          <span aria-hidden className={cx('text-[17px] font-semibold transition-opacity duration-150', collapsed ? 'opacity-100' : 'opacity-0')}>{title}</span>
+          {navLogo ?? <span aria-hidden className={cx('text-[17px] font-semibold transition-opacity duration-150', collapsed ? 'opacity-100' : 'opacity-0')}>{title}</span>}
           {collapsed && <span aria-hidden className="absolute inset-x-0 bottom-0 h-px scale-y-50 bg-separator" />}
         </div>
       </div>
@@ -55,7 +55,7 @@ export function TabBar({ tab, onSelect }: { tab: Tab; onSelect: (t: Tab) => void
     <nav className="pointer-events-none fixed inset-x-0 bottom-[max(env(safe-area-inset-bottom),8px)] z-30 px-4" aria-label="Main">
       <div
         role="tablist" aria-label="Sections"
-        className="pointer-events-auto mx-auto grid h-[62px] max-w-[448px] grid-cols-4 rounded-full bg-surface/75 p-1 shadow-float ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-surface dark:ring-white/10"
+        className="pointer-events-auto mx-auto grid h-[62px] max-w-[448px] grid-cols-4 rounded-full bg-surface/75 p-1 shadow-float ring-1 ring-[var(--hairline)] backdrop-blur-xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(1px))]:bg-surface"
       >
         {TABS.map((t) => {
           const active = t.id === tab;

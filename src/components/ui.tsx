@@ -7,15 +7,15 @@ export const cx = (...c: Array<string | false | null | undefined>) => c.filter(B
 // ---------------- Buttons ----------------
 type Variant = 'primary' | 'player' | 'tinted' | 'grey' | 'plain' | 'danger-plain';
 const VARIANTS: Record<Variant, string> = {
-  primary: 'h-[56px] w-full rounded-btn bg-accent text-on-accent text-headline',
-  player: 'h-[72px] w-full rounded-player bg-accent text-on-accent text-title-3 font-semibold',
+  primary: 'h-[56px] w-full rounded-btn bg-cta text-on-cta shadow-[var(--cta-edge)] text-headline',
+  player: 'h-[72px] w-full rounded-player bg-cta text-on-cta shadow-[var(--cta-edge)] text-title-3 font-semibold',
   tinted: 'h-[50px] rounded-btn bg-accent-soft text-accent text-headline px-4',
   grey: 'h-[50px] rounded-btn bg-fill-3 text-label text-headline px-4',
   plain: 'min-h-tap px-2 text-accent text-body active:opacity-40',
   'danger-plain': 'min-h-tap px-2 text-danger text-body active:opacity-40',
 };
 export function Button({ variant = 'primary', className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  const pressed = variant === 'plain' || variant === 'danger-plain' ? '' : 'active:scale-[0.97] active:brightness-90 transition duration-100 ease-ios-out';
+  const pressed = variant === 'plain' || variant === 'danger-plain' ? '' : 'active:scale-[0.97] active:brightness-95 transition duration-100 ease-ios-out';
   return (
     <button type="button" className={cx('inline-flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none', VARIANTS[variant], pressed, className)} {...rest}>
       {children}
@@ -66,9 +66,9 @@ export function Group({ children, className }: { children: ReactNode; className?
   return <div className={cx('overflow-hidden rounded-group bg-surface', className)}>{children}</div>;
 }
 
-export function IconTile({ icon, color }: { icon: IconName; color: string }) {
+export function IconTile({ icon, color, dark }: { icon: IconName; color: string; dark?: boolean }) {
   return (
-    <span className="grid size-[29px] shrink-0 place-items-center rounded-[7px] text-white" style={{ background: color }}>
+    <span className={cx('grid size-[29px] shrink-0 place-items-center rounded-[7px]', dark ? 'text-black' : 'text-white')} style={{ background: color }}>
       <Icon name={icon} solid size={18} />
     </span>
   );
@@ -76,15 +76,15 @@ export function IconTile({ icon, color }: { icon: IconName; color: string }) {
 
 /** A grouped-list row. Tappable when onClick is set. */
 export function Row({
-  icon, iconColor, label, value, chevron, onClick, children, stacked, destructive, centered, className,
+  icon, iconColor, iconDark, label, value, chevron, onClick, children, stacked, destructive, centered, className,
 }: {
-  icon?: IconName; iconColor?: string; label?: ReactNode; value?: ReactNode; chevron?: boolean; onClick?: () => void;
+  icon?: IconName; iconColor?: string; iconDark?: boolean; label?: ReactNode; value?: ReactNode; chevron?: boolean; onClick?: () => void;
   children?: ReactNode; stacked?: boolean; destructive?: boolean; centered?: boolean; className?: string;
 }) {
   const left = icon ? '57px' : '16px';
   const inner = (
     <>
-      {icon && iconColor && <IconTile icon={icon} color={iconColor} />}
+      {icon && iconColor && <IconTile icon={icon} color={iconColor} dark={iconDark} />}
       {stacked ? (
         <div className="min-w-0 flex-1">
           <div className="text-body">{label}</div>
@@ -138,7 +138,7 @@ export function Segmented<T extends string | number>({
   return (
     <div role="radiogroup" aria-label={label} onKeyDown={onKey} className={cx('relative grid h-[32px] shrink-0 rounded-control bg-fill-3 p-[2px]', className)} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       <span
-        aria-hidden className={cx('absolute bottom-[2px] top-[2px] rounded-[7px] bg-white shadow-thumb transition-transform duration-[250ms] ease-ios dark:bg-[#636366]', idx < 0 && 'opacity-0')}
+        aria-hidden className={cx('absolute bottom-[2px] top-[2px] rounded-[7px] bg-[rgb(var(--thumb))] shadow-thumb transition-transform duration-[250ms] ease-ios ', idx < 0 && 'opacity-0')}
         style={{ width: `calc((100% - 4px) / ${options.length})`, left: 2, transform: `translateX(${Math.max(0, idx) * 100}%)` }}
       />
       {options.map((o) => {

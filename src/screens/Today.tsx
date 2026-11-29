@@ -7,6 +7,7 @@ import { ExerciseList, SessionSummary, WeekStrip } from '../components/Session';
 import { RecommendationCard } from '../components/RecommendationCard';
 import { Screen, type Tab } from '../components/Screen';
 import { Button, Card, Chip, Section, Sheet } from '../components/ui';
+import { SpeedStripes, Wordmark } from '../components/Brand';
 import { WeightSheetBody } from '../player/views';
 import { program, templateById } from '../engine/program';
 import { type GeneratedSession } from '../engine/session';
@@ -226,11 +227,9 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
     const bonus = d.plan.bonus;
     const chips = session.kind === 'strength' ? session.groups.map((g) => groupLabel(g)) : session.kind === 'bike' ? ['Cardio'] : ['Mobility', 'Cardio'];
     hero = (
-      <Card hero data-testid="hero">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="text-footnote font-semibold uppercase text-label-2">{bonus ? 'Optional · Recovery' : eyebrow}</p>
-          <p className="tnum text-footnote text-label-2">Week {d.week}</p>
-        </div>
+      <Card hero data-testid="hero" className="relative">
+        <SpeedStripes n={4} className="absolute right-5 top-5" />
+        <p className="pr-16 text-footnote font-semibold uppercase text-label-2">{bonus ? 'Optional \u00b7 Recovery' : eyebrow} {'\u00b7'} Week {d.week}</p>
         <h2 className="mt-1 text-title-1">{title}</h2>
         <div className="mt-3 space-y-0.5 text-callout text-label-2">
           <p className="flex items-center gap-2"><Icon name="clock" size={16} />{meta}</p>
@@ -249,7 +248,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
 
   return (
     <Screen
-      title="Today" eyebrow={formatEyebrow(today)}
+      title="Today" eyebrow={formatEyebrow(today)} navLogo={<Wordmark height={16} />}
       banner={!storageOk && (
         <div role="alert" className="mb-3 rounded-card bg-accent-soft p-4 text-subhead">Private Browsing is on, so Cadence can{'’'}t save your progress.</div>
       )}

@@ -24,13 +24,13 @@ function appShellServiceWorker(): Plugin {
         }
       };
       walk(outDir);
-      const assets = files.filter((f) => f !== 'sw.js' && !f.endsWith('.map'));
+      const assets = files.filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !f.startsWith('splash/'));
       const hash = createHash('sha1');
       for (const f of assets) hash.update(f).update(readFileSync(join(outDir, f)));
       const version = hash.digest('hex').slice(0, 10);
       const tpl = readFileSync('src/sw-template.js', 'utf8');
       const out = tpl
-        .replace('__CADENCE_VERSION__', version)
+        .replace('__CADENCE_VERSION__', 'v1.1-' + version)
         .replace("'__CADENCE_ASSETS__'", JSON.stringify(['./', ...assets.map((a) => './' + a)]));
       writeFileSync(join(outDir, 'sw.js'), out);
     },
