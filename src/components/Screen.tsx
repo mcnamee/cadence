@@ -20,12 +20,12 @@ export function Screen({ title, eyebrow, children, banner, navLogo }: { title: s
   return (
     <>
       <div data-collapsed={collapsed || undefined} className="sticky top-0 z-20 pt-safe-t">
-        {/* The blur lives on its own layer behind the content, so the wordmark/title are never rasterised inside a backdrop-filter element (that rendered blurry on iOS). */}
-        <div
-          aria-hidden data-testid="nav-blur"
-          className={cx('absolute inset-0 -z-10 bg-bg/80 backdrop-blur-xl transition-opacity duration-150 supports-[not(backdrop-filter:blur(1px))]:bg-bg', collapsed ? 'opacity-100' : 'opacity-0')}
-        />
-        <div className="relative grid h-11 place-items-center">
+        {/* Blur layer is only mounted once the title has scrolled away. At the top nothing translucent or filtered sits near
+            the wordmark: WebKit mis-renders backdrop-filter at opacity 0 and under negative z-index inside sticky elements. */}
+        {collapsed && (
+          <div aria-hidden data-testid="nav-blur" className="absolute inset-0 z-0 bg-bg/80 backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-bg" />
+        )}
+        <div className="relative z-[1] grid h-11 place-items-center">
           {navLogo ?? <span aria-hidden className={cx('text-[17px] font-semibold transition-opacity duration-150', collapsed ? 'opacity-100' : 'opacity-0')}>{title}</span>}
           {collapsed && <span aria-hidden className="absolute inset-x-0 bottom-0 h-px scale-y-50 bg-separator" />}
         </div>

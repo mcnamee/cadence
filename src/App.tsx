@@ -36,6 +36,9 @@ function Shell() {
   }, [tab]);
 
   const open = playerOpen && active !== null;
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-player-open', open);
+  }, [open]);
   const openPlayer = useCallback(() => setPlayerOpen(true), []);
   const closePlayer = useCallback(() => { setPlayerOpen(false); setActive(null); }, [setActive]);
 

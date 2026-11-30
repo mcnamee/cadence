@@ -1,4 +1,6 @@
-/* Cadence service worker: precaches the app shell, serves cache-first, works offline.
+/* Cadence service worker: precaches the app shell, works offline.
+   Navigations are network-first (so a new deploy shows on the first launch), falling back to the cached shell offline.
+   Other assets are cache-first.
    The cache name and asset list below are filled in at build time (see vite.config.ts). */
 const CACHE = 'cadence-__CADENCE_VERSION__';
 const ASSETS = '__CADENCE_ASSETS__';
@@ -34,12 +36,13 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+  if (req.mode === 'navigate') {
+    event.respondWith(networkFirstShell(req));
+    return;
+  }
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
-      if (req.mode === 'navigate') {
-        return caches.match('./index.html').then((shell) => shell || caches.match('./') || fetch(req));
-      }
       return fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
@@ -50,3 +53,17 @@ self.addEventListener('fetch', (event) => {
     }),
   );
 });
+
+const NAV_TIMEOUT_MS = 3000;
+function networkFirstShell(req) {
+  const fromCache = () => caches.match('./index.html').then((shell) => shell || caches.match('./'));
+  const network = fetch(req).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); }
+    return res;
+  });
+  const timeout = new Promise((resolve) => setTimeout(resolve, NAV_TIMEOUT_MS)).then(fromCache);
+  return Promise.race([network.catch(fromCache), timeout])
+    .then((res) => res || network)
+    .catch(fromCache)
+    .then((res) => res || fetch(req));
+}

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
@@ -642,8 +642,24 @@ describe('design review fixes', () => {
     render(<App />);
     const mark = screen.getByRole('img', { name: 'Cadence' });
     expect(mark.closest('[class*="backdrop"]')).toBeNull();
-    expect(screen.getByTestId('nav-blur').className).toMatch(/backdrop-blur/); // the blur is its own sibling layer
-    expect(screen.getByTestId('nav-blur').contains(mark)).toBe(false);
+    // At the top of the page no blur layer exists at all (WebKit mis-renders backdrop-filter at opacity 0).
+    expect(screen.queryByTestId('nav-blur')).toBeNull();
+    // Nothing between the wordmark and the root is transformed or filtered.
+    let el: HTMLElement | null = mark;
+    while (el) { expect(el.className).not.toMatch(/(?<![-\w])(transform|filter|blur|scale|will-change)/); el = el.parentElement; }
+  });
+
+  it('Settings shows the app version with the build id', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('tab', { name: /settings/i }));
+    expect(screen.getByText(/^\d+\.\d+\.\d+ \(.+\)$/)).toBeInTheDocument();
+  });
+
+  it('marks <html> while the player is open so a service-worker update never reloads mid-workout', () => {
+    render(<App />);
+    expect(document.documentElement.hasAttribute('data-player-open')).toBe(false);
+    fireEvent.click(screen.getAllByRole('button', { name: /^start$/i })[0]);
+    expect(document.documentElement.hasAttribute('data-player-open')).toBe(true);
   });
 
   it('the document scrolls natively: no inner scroller or overscroll lock on the page', () => {

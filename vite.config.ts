@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readdirSync, statSync, writeFileSync, readFileSync } from 'node:fs';
@@ -37,8 +38,13 @@ function appShellServiceWorker(): Plugin {
   };
 }
 
+function buildId() {
+  try { return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return 'dev'; }
+}
+
 export default defineConfig({
   base: './',
+  define: { __BUILD_ID__: JSON.stringify(buildId()) },
   plugins: [react(), appShellServiceWorker()],
   build: { target: 'es2020' },
   test: {

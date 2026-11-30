@@ -113,7 +113,7 @@ export function SettingsScreen() {
       <Section header="About" footer="Cadence isn't medical advice. Stop if something hurts and check with a health professional.">
         <Group>
           <Row label="Program" value="by a physio" />
-          <Row label={<Wordmark height={14} />} value={pkg.version} />
+          <Row label={<Wordmark height={14} />} value={`${pkg.version} (${__BUILD_ID__})`} />
           <Row label="About & safety" chevron onClick={() => setAbout(true)} />
         </Group>
       </Section>
