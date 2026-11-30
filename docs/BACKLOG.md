@@ -35,6 +35,7 @@ Priority: P1 = next, P2 = soon, P3 = later.
 - P2 Undo toast overlaps "Up next"
 - P2 Last-8-weeks grid labels + today outline
 - P2 Progress empty-state CTA should start the player directly
+- P3 Prone Y-T-W illustration: add "Y / T / W" captions under the three panels (physio note)
 
 ## From v1 engineering (known gaps)
 - P1 Reactive deload ("Take a lighter week now") and auto lighter week after 14+ day break
