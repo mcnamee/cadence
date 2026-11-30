@@ -273,7 +273,7 @@ export function Sheet({
             </div>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">{children}</div>
       </div>
     </div>,
     root ?? document.body,

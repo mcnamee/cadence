@@ -20,6 +20,12 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
   const { settings, ui, setUi, sessions, today } = store;
   const [now, setNow] = useState(() => Date.now());
   const [rootEl, setRootEl] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    // Stop the page behind from scrolling / rubber-banding while the player covers it.
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
   const ref = useRef(state);
   ref.current = state;
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -145,9 +151,9 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
   })();
 
   return (
-    <div ref={setRootEl} className="theme-shadow anim-sheet fixed inset-0 z-50 flex flex-col bg-canvas text-label" data-testid="player">
+    <div ref={setRootEl} className="theme-shadow anim-sheet fixed inset-0 z-50 flex flex-col overscroll-none bg-canvas text-label" data-testid="player">
       <OverlayRoot.Provider value={rootEl}>
-      <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pl-safe-l pr-safe-r">
+      <div data-testid="player-content" className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pl-safe-l pr-safe-r" aria-hidden={(paused && !state.finished) || undefined} {...(paused && !state.finished ? { inert: true } : {})}>
         {!state.finished && <TopBar s={state} timeLeft={timeLeft} onPause={doPause} />}
         <div key={state.idx} className="anim-step flex min-h-0 flex-1 flex-col">{body}</div>
         {undo && !state.finished && (
@@ -159,7 +165,7 @@ export function Player({ state, setState, onClose }: { state: PlayerState; setSt
       </div>
 
       {paused && !state.finished && (
-        <div className="anim-fade absolute inset-0 z-20 flex flex-col bg-canvas/85 backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-canvas" role="dialog" aria-modal="true" aria-label="Paused">
+        <div data-testid="paused-overlay" className="absolute inset-0 z-[60] flex flex-col bg-canvas" role="dialog" aria-modal="true" aria-label="Paused">
           <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col justify-end px-4 pb-[max(env(safe-area-inset-bottom),16px)]">
             <div className="mb-auto mt-[30vh] text-center text-label">
               <h2 className="text-title-1" data-autofocus tabIndex={-1}>Paused</h2>

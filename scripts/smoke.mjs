@@ -65,6 +65,58 @@ try {
     await c.close();
   }
 
+  // 0b. Device-bug regressions: native document scroll, paused overlay layering, crisp wordmark
+  for (const scheme of ['light', 'dark']) {
+    const c = await browser.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, colorScheme: scheme });
+    const pg = await c.newPage();
+    await pg.goto(URL);
+    await pg.getByRole('heading', { name: 'Today', level: 1 }).waitFor();
+    if (scheme === 'light') {
+      const cfg = await pg.evaluate(() => ({ html: getComputedStyle(document.documentElement).overscrollBehaviorY, body: getComputedStyle(document.body).overscrollBehaviorY, main: getComputedStyle(document.querySelector('main')).overflowY }));
+      check('html/body keep native overscroll (auto) and main is not a scroller', cfg.html === 'auto' && cfg.body === 'auto' && cfg.main === 'visible', JSON.stringify(cfg));
+      await pg.getByRole('tab', { name: 'Settings' }).click();
+      await pg.evaluate(() => window.scrollTo(0, 300));
+      check('the document scrolls (window.scrollY)', (await pg.evaluate(() => window.scrollY)) > 0);
+      await pg.getByRole('tab', { name: 'Today' }).click();
+      await pg.evaluate(() => window.scrollTo(0, 0));
+      await pg.waitForTimeout(300);
+      const wm = await pg.getByRole('img', { name: 'Cadence' }).boundingBox();
+      const inBlur = await pg.evaluate(() => !!document.querySelector('[role="img"][aria-label="Cadence"]').closest('[class*="backdrop"]'));
+      check('wordmark is not inside a backdrop-filter element', !inBlur);
+      check('wordmark has whole-pixel size', !!wm && Number.isInteger(Math.round(wm.width)) && Math.abs(wm.height - 16) < 0.5, JSON.stringify(wm));
+      await pg.screenshot({ path: `${outDir}/wordmark-3x.png`, clip: { x: wm.x - 12, y: Math.max(0, wm.y - 8), width: wm.width + 24, height: wm.height + 16 } });
+    }
+    // paused from Get ready, exercise and rest
+    await pg.getByRole('button', { name: 'Start', exact: true }).click();
+    const stages = [['get-ready', 'Start now']];
+    await pg.getByRole('button', { name: 'Start now' }).waitFor();
+    await pg.waitForTimeout(700); // let the slide-up finish
+    for (const [stage] of stages) {
+      const bb = await pg.getByRole('button', { name: 'Start now' }).boundingBox();
+      await pg.getByRole('button', { name: 'Pause workout' }).click();
+      await pg.waitForTimeout(400);
+      const hit = await pg.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && !!e.closest('[data-testid="paused-overlay"]'); }, [bb.x + bb.width / 2, bb.y + bb.height / 2]);
+      check(`paused from ${stage} (${scheme}): overlay covers the underlying Start now`, hit);
+      const resume = await pg.getByRole('button', { name: 'Resume' }).evaluate((el) => { let o = 1; for (let n = el; n; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return { o, bg: getComputedStyle(el).backgroundColor }; });
+      check(`Resume is full-brightness lime (${scheme})`, resume.o === 1 && resume.bg === 'rgb(225, 255, 0)', JSON.stringify(resume));
+      await pg.screenshot({ path: `${outDir}/paused-${scheme}.png` });
+      await pg.getByRole('button', { name: 'Resume' }).click();
+    }
+    await pg.getByRole('button', { name: 'Start now' }).click();
+    for (let i = 0; i < 10 && !(await pg.getByRole('button', { name: 'Done set' }).isVisible()); i++) await pg.getByRole('button', { name: 'Skip', exact: true }).click();
+    for (const kind of ['exercise', 'rest']) {
+      if (kind === 'rest') { await pg.getByRole('button', { name: 'Done set' }).click(); await pg.getByRole('button', { name: 'Skip rest' }).waitFor(); }
+      const target = kind === 'exercise' ? 'Done set' : 'Skip rest';
+      const bb = await pg.getByRole('button', { name: target }).boundingBox();
+      await pg.getByRole('button', { name: 'Pause workout' }).click();
+      await pg.waitForTimeout(300);
+      const hit = await pg.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && !!e.closest('[data-testid="paused-overlay"]'); }, [bb.x + bb.width / 2, bb.y + bb.height / 2]);
+      check(`paused from ${kind} (${scheme}): overlay covers ${target}`, hit);
+      await pg.getByRole('button', { name: 'Resume' }).click();
+    }
+    await c.close();
+  }
+
   // 1. Today, first run
   await page.goto(URL);
   await page.getByRole('heading', { name: 'Today' }).waitFor();

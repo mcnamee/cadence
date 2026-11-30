@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ScrollRoot, TabBar, type Tab } from './components/Screen';
+import { TabBar, type Tab } from './components/Screen';
 import { clampRootFontSize } from './lib/platform';
 import { Player } from './player/Player';
 import { DataFlows } from './screens/DataFlows';
@@ -13,7 +13,6 @@ function Shell() {
   const { active, setActive } = useStore();
   const [tab, setTab] = useState<Tab>('today');
   const [playerOpen, setPlayerOpen] = useState(false);
-  const mainRef = useRef<HTMLElement>(null);
   const scrolls = useRef<Record<Tab, number>>({ today: 0, program: 0, progress: 0, settings: 0 });
   const prevTab = useRef<Tab>('today');
 
@@ -25,15 +24,14 @@ function Shell() {
   }, []);
 
   const select = useCallback((t: Tab) => {
-    const el = mainRef.current;
-    if (t === tab) { el?.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (el) scrolls.current[tab] = el.scrollTop;
+    if (t === tab) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    scrolls.current[tab] = window.scrollY;
     setTab(t);
   }, [tab]);
 
   // each tab keeps its own scroll position
   useLayoutEffect(() => {
-    if (prevTab.current !== tab && mainRef.current) mainRef.current.scrollTop = scrolls.current[tab];
+    if (prevTab.current !== tab) window.scrollTo(0, scrolls.current[tab]);
     prevTab.current = tab;
   }, [tab]);
 
@@ -43,17 +41,13 @@ function Shell() {
 
   return (
     <DataFlows onReset={() => { setTab('today'); scrolls.current = { today: 0, program: 0, progress: 0, settings: 0 }; }}>
-      <div className="mx-auto h-[100dvh] max-w-[480px] bg-bg" aria-hidden={open || undefined} {...(open ? { inert: true } : {})}>
-        <main
-          ref={mainRef} id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}
-          className="h-full overflow-y-auto overscroll-y-none"
-        >
-          <ScrollRoot.Provider value={mainRef}>
-            {tab === 'today' && <TodayScreen goto={select} openPlayer={openPlayer} />}
-            {tab === 'program' && <ProgramScreen openPlayer={openPlayer} />}
-            {tab === 'progress' && <ProgressScreen goto={select} />}
-            {tab === 'settings' && <SettingsScreen />}
-          </ScrollRoot.Provider>
+      {/* The document itself scrolls (native iOS rubber-band); nav bar is sticky and the tab bar fixed. */}
+      <div className="mx-auto min-h-[100dvh] max-w-[480px]" aria-hidden={open || undefined} {...(open ? { inert: true } : {})}>
+        <main id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+          {tab === 'today' && <TodayScreen goto={select} openPlayer={openPlayer} />}
+          {tab === 'program' && <ProgramScreen openPlayer={openPlayer} />}
+          {tab === 'progress' && <ProgressScreen goto={select} />}
+          {tab === 'settings' && <SettingsScreen />}
         </main>
         {!open && <TabBar tab={tab} onSelect={select} />}
       </div>

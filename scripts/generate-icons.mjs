@@ -1,4 +1,4 @@
-// Builds public/icon.svg + favicon.svg from the traced brand SVGs and renders every PNG with Playwright's chromium:
+// Builds public/icon.svg + favicon.svg from src/assets/brand/c-mark.svg and renders every PNG with Playwright's chromium:
 // apple-touch-icon, icon-192/512 (+maskable), favicon-32, and the iOS launch images in public/splash/.
 // Usage: npm run icons   (requires a resolvable `playwright`, e.g. NODE_PATH set)
 import { createRequire } from 'node:module';
@@ -14,23 +14,25 @@ const pathD = (svg) => svg.match(/ d="([^"]+)"/)[1];
 
 const BLUE = '#0732D1';
 const LIME = '#E1FF00';
-const mark = read('src/assets/brand/cdnc-mark.svg');
-const glyph = read('src/assets/brand/c-glyph.svg');
 const wordmark = read('src/assets/brand/cadence-wordmark.svg');
+const cMark = read('src/assets/brand/c-mark.svg');
+const vb = cMark.match(/viewBox="([\d.\s-]+)"/)[1].trim().split(/\s+/).map(Number); // x y w h
+const place = (size, widthFrac, fill) => {
+  const w = size * widthFrac;
+  const h = (w * vb[3]) / vb[2];
+  return `<svg x="${(size - w) / 2}" y="${(size - h) / 2}" width="${w}" height="${h}" viewBox="${vb.join(' ')}" fill="${fill}"><path fill-rule="evenodd" d="${pathD(cMark)}"/></svg>`;
+};
 
-// App icon: lime CDNC. at 72% width, centred, flat on Blue, full bleed.
+// App icon: the slanted "C" mark in Blue, full bleed on Lime. 58% width keeps the corners inside the maskable safe circle.
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="${BLUE}"/>
-  <svg x="143.5" y="426.5" width="737" height="171" viewBox="0 0 2198 510" fill="${LIME}"><path fill-rule="evenodd" d="${pathD(mark)}"/></svg>
+  <rect width="1024" height="1024" fill="${LIME}"/>
+  ${place(1024, 0.58, BLUE)}
 </svg>
 `;
-// Favicon: the first "C" of the trace (height 56% of the tile) on a rounded Blue tile.
-const vb = glyph.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);
-const gw = 64 * 0.62;
-const gh = (gw * vb[1]) / vb[0];
+// Favicon: same mark on a rounded Lime tile.
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="${64 * 0.22}" fill="${BLUE}"/>
-  <svg x="${(64 - gw) / 2}" y="${(64 - gh) / 2}" width="${gw}" height="${gh}" viewBox="0 0 ${vb[0]} ${vb[1]}" fill="${LIME}"><path fill-rule="evenodd" d="${pathD(glyph)}"/></svg>
+  <rect width="64" height="64" rx="${64 * 0.22}" fill="${LIME}"/>
+  ${place(64, 0.62, BLUE)}
 </svg>
 `;
 writeFileSync(join(root, 'public/icon.svg'), icon);
@@ -49,7 +51,7 @@ for (const [name, size, art] of [
   ['icon-maskable-192.png', 192, icon], ['icon-maskable-512.png', 512, icon], ['favicon-32.png', 32, favicon],
 ]) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
-  await page.setContent(`<html><body style="margin:0;background:${BLUE}">${sized(art, size)}</body></html>`);
+  await page.setContent(`<html><body style="margin:0;background:${LIME}">${sized(art, size)}</body></html>`);
   await page.screenshot({ path: join(root, 'public', name), clip: { x: 0, y: 0, width: size, height: size } });
   await page.close();
   console.log('wrote', name);

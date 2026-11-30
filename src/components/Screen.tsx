@@ -19,10 +19,12 @@ export function Screen({ title, eyebrow, children, banner, navLogo }: { title: s
 
   return (
     <>
-      <div
-        data-collapsed={collapsed || undefined}
-        className={cx('sticky top-0 z-20 pt-safe-t transition-colors duration-150', collapsed ? 'bg-bg/80 backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-bg' : 'bg-transparent')}
-      >
+      <div data-collapsed={collapsed || undefined} className="sticky top-0 z-20 pt-safe-t">
+        {/* The blur lives on its own layer behind the content, so the wordmark/title are never rasterised inside a backdrop-filter element (that rendered blurry on iOS). */}
+        <div
+          aria-hidden data-testid="nav-blur"
+          className={cx('absolute inset-0 -z-10 bg-bg/80 backdrop-blur-xl transition-opacity duration-150 supports-[not(backdrop-filter:blur(1px))]:bg-bg', collapsed ? 'opacity-100' : 'opacity-0')}
+        />
         <div className="relative grid h-11 place-items-center">
           {navLogo ?? <span aria-hidden className={cx('text-[17px] font-semibold transition-opacity duration-150', collapsed ? 'opacity-100' : 'opacity-0')}>{title}</span>}
           {collapsed && <span aria-hidden className="absolute inset-x-0 bottom-0 h-px scale-y-50 bg-separator" />}

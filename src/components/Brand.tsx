@@ -3,11 +3,12 @@ import { cx } from './ui';
 
 /** "CADENCE." long-form wordmark: monochrome only (inherits text colour), sized by height. */
 export function Wordmark({ height = 16, className }: { height?: number; className?: string }) {
-  const svg = wordmarkSvg.replace(/<svg /, '<svg style="height:100%;width:auto;display:block" ');
+  const width = Math.round(height * 7.3); // whole device-independent pixels: no fractional scaling, so edges stay crisp
+  const svg = wordmarkSvg.replace(/<svg /, `<svg width="${width}" height="${height}" shape-rendering="geometricPrecision" style="display:block" `);
   return (
     <span
       role="img" aria-label="Cadence" className={cx('inline-block text-label [&_svg]:pointer-events-none', className)}
-      style={{ height, aspectRatio: '7.3 / 1' }}
+      style={{ height, width }}
       dangerouslySetInnerHTML={{ __html: svg.replace(/ role="img" aria-label="Cadence"/, ' aria-hidden="true"') }}
     />
   );

@@ -58,9 +58,9 @@ html { font-size: 106.25%; }
 @supports (font: -apple-system-body) {
   html { font: -apple-system-body; }
 }
+/* No overscroll-behavior on html/body: iOS needs the document to rubber-band. Background = page colour so the bounce shows no flash. */
 html, body {
   background: rgb(var(--bg));
-  overscroll-behavior-y: none;
   margin: 0;
 }
 body {

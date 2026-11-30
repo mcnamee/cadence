@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -616,5 +618,43 @@ describe('design review fixes', () => {
     await u.click(screen.getByRole('button', { name: 'Pause workout' }));
     await u.click(screen.getByRole('button', { name: 'End workout' }));
     expect(player.contains(await screen.findByRole('alertdialog'))).toBe(true);
+  });
+
+  it('paused overlay is opaque, makes the player behind inert, and Resume is a full lime CTA', async () => {
+    const u = user();
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await screen.findByRole('button', { name: 'Start now' });
+    await u.click(screen.getByRole('button', { name: 'Pause workout' }));
+    const overlay = screen.getByTestId('paused-overlay');
+    expect(overlay.className).toMatch(/\bbg-canvas\b/);
+    expect(overlay.className).not.toMatch(/bg-canvas\/|backdrop|opacity/);
+    expect(screen.getByTestId('player-content')).toHaveAttribute('inert');
+    expect(overlay.contains(screen.getByRole('button', { name: 'Resume' }))).toBe(true);
+    expect(screen.getByRole('button', { name: 'Resume' }).className).toMatch(/\bbg-cta\b/);
+    expect(screen.getByRole('button', { name: 'Resume' }).parentElement!.closest('[class*="opacity"]')).toBeNull();
+    await u.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(screen.queryByTestId('paused-overlay')).not.toBeInTheDocument();
+    expect(screen.getByTestId('player-content')).not.toHaveAttribute('inert');
+  });
+
+  it('the Today wordmark is not inside a backdrop-filter element', () => {
+    render(<App />);
+    const mark = screen.getByRole('img', { name: 'Cadence' });
+    expect(mark.closest('[class*="backdrop"]')).toBeNull();
+    expect(screen.getByTestId('nav-blur').className).toMatch(/backdrop-blur/); // the blur is its own sibling layer
+    expect(screen.getByTestId('nav-blur').contains(mark)).toBe(false);
+  });
+
+  it('the document scrolls natively: no inner scroller or overscroll lock on the page', () => {
+    render(<App />);
+    const main = screen.getByRole('tabpanel');
+    expect(main.className).not.toMatch(/overflow|overscroll/);
+    let el: HTMLElement | null = main;
+    while (el) { expect(el.className).not.toMatch(/overscroll-(y-)?none|(?<![-\w])h-\[100dvh\]/); el = el.parentElement; }
+    const css = readFileSync(join(process.cwd(), 'src/index.css'), 'utf8');
+    const block = css.match(/html, body \{[^}]*\}/)![0];
+    expect(block).not.toMatch(/overscroll-behavior/);
+    expect(block).toMatch(/background: rgb\(var\(--bg\)\)/);
   });
 });
