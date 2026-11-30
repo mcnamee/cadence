@@ -18,4 +18,6 @@ export default tseslint.config(
     },
   },
   { files: ['scripts/**/*.mjs', '*.config.{js,ts}'], languageOptions: { globals: { ...globals.node } } },
+  // The smoke test runs callbacks inside the browser via Playwright's page.evaluate().
+  { files: ['scripts/smoke.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 );
