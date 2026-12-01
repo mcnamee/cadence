@@ -31,7 +31,7 @@ function appShellServiceWorker(): Plugin {
       const version = hash.digest('hex').slice(0, 10);
       const tpl = readFileSync('src/sw-template.js', 'utf8');
       const out = tpl
-        .replace('__CADENCE_VERSION__', 'v1.2-' + version)
+        .replace('__CADENCE_VERSION__', 'v1.3-' + version)
         .replace("'__CADENCE_ASSETS__'", JSON.stringify(['./', ...assets.map((a) => './' + a)]));
       writeFileSync(join(outDir, 'sw.js'), out);
     },

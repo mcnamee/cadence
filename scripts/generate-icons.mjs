@@ -23,16 +23,16 @@ const place = (size, widthFrac, fill) => {
   return `<svg x="${(size - w) / 2}" y="${(size - h) / 2}" width="${w}" height="${h}" viewBox="${vb.join(' ')}" fill="${fill}"><path fill-rule="evenodd" d="${pathD(cMark)}"/></svg>`;
 };
 
-// App icon: the slanted "C" mark in Blue, full bleed on Lime. 58% width keeps the corners inside the maskable safe circle.
+// App icon: the slanted "C" mark in Lime, full bleed on Blue (lime stays legible when iOS darkens icons in dark mode). 58% width keeps the corners inside the maskable safe circle.
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="${LIME}"/>
-  ${place(1024, 0.58, BLUE)}
+  <rect width="1024" height="1024" fill="${BLUE}"/>
+  ${place(1024, 0.58, LIME)}
 </svg>
 `;
-// Favicon: same mark on a rounded Lime tile.
+// Favicon: same mark on a rounded Blue tile.
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="${64 * 0.22}" fill="${LIME}"/>
-  ${place(64, 0.62, BLUE)}
+  <rect width="64" height="64" rx="${64 * 0.22}" fill="${BLUE}"/>
+  ${place(64, 0.62, LIME)}
 </svg>
 `;
 writeFileSync(join(root, 'public/icon.svg'), icon);

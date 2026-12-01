@@ -644,6 +644,8 @@ describe('design review fixes', () => {
     expect(mark.closest('[class*="backdrop"]')).toBeNull();
     // At the top of the page no blur layer exists at all (WebKit mis-renders backdrop-filter at opacity 0).
     expect(screen.queryByTestId('nav-blur')).toBeNull();
+    // ...and the bar itself is a solid page-coloured surface, so iOS standalone mode doesn't blur the top edge over the wordmark.
+    expect(mark.closest('.sticky')!.className).toMatch(/(?<![-\w/])bg-bg(?![-\w/])/);
     // Nothing between the wordmark and the root is transformed or filtered.
     let el: HTMLElement | null = mark;
     while (el) { expect(el.className).not.toMatch(/(?<![-\w])(transform|filter|blur|scale|will-change)/); el = el.parentElement; }

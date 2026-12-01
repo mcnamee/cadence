@@ -19,9 +19,11 @@ export function Screen({ title, eyebrow, children, banner, navLogo }: { title: s
 
   return (
     <>
-      <div data-collapsed={collapsed || undefined} className="sticky top-0 z-20 pt-safe-t">
-        {/* Blur layer is only mounted once the title has scrolled away. At the top nothing translucent or filtered sits near
-            the wordmark: WebKit mis-renders backdrop-filter at opacity 0 and under negative z-index inside sticky elements. */}
+      {/* At the top the bar is a solid page-coloured surface. In the installed (standalone) web app, iOS blurs content near the
+          top screen edge unless a solid bar sits there; with only translucent/no background the wordmark was rendered blurred.
+          Once the title scrolls away the bar switches to the translucent blur layer. */}
+      <div data-collapsed={collapsed || undefined} className={cx('sticky top-0 z-20 pt-safe-t', !collapsed && 'bg-bg')}>
+        {/* Blur layer is only mounted once the title has scrolled away (WebKit mis-renders backdrop-filter at opacity 0). */}
         {collapsed && (
           <div aria-hidden data-testid="nav-blur" className="absolute inset-0 z-0 bg-bg/80 backdrop-blur-xl supports-[not(backdrop-filter:blur(1px))]:bg-bg" />
         )}
