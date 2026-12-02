@@ -27,3 +27,8 @@
 ## User feedback round (real-device, 30 Nov)
 17. **App icon** - Replace CDNC. icon with the styled "C" mark from the brand sheet (see design/brand/c-mark-reference.png), Blue #0732D1 on Lime #E1FF00 background. Favicon uses the same mark. Supersedes Decision 16. CDNC. retired from the icon.
 18. **Bugs from device recording** - wordmark renders blurred in Today nav bar; no native iOS rubber-band scroll bounce; paused overlay lets "Start now" bleed through and dims Resume. All P0 for next release.
+
+## Equipment availability (user request, 2 Dec - travelling)
+19. **Equipment settings** - Pulled forward from backlog (was P3 "Equipment profiles"). Settings gets an "Equipment" section with two switches: Dumbbells, Exercise bike (default both on). Yoga mat is not a setting (assumed; a towel/carpet works). Program adapts immediately: dumbbell exercises swap to physio-approved bodyweight substitutes; bike sessions swap to no-equipment cardio. Sessions must still fit the 5/10 min budget.
+20. **Progression while without dumbbells** - Bodyweight-substitute sessions never count toward dumbbell progression readiness, never trigger a weight change, and don't break the expected-timeline maths. Streak counts as normal.
+21. **Visibility** - When any equipment is off, Today shows a small "Bodyweight only" / "No bike" chip with a one-tap "I'm back - turn on" action, so it's easy to revert after travel.
