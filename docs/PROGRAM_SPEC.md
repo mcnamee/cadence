@@ -26,6 +26,8 @@ All weights are in **kg per dumbbell**. All durations are in **seconds**. Ids ar
 | `templates[]` | see below | Session templates. `kind` is `strength`, `bike` or `recovery`. |
 | `ladders{}` | map ladderId -> exerciseId[] (easiest to hardest) | Bodyweight progressions. A slot candidate written `"ladder:pushup"` resolves to the user's current rung. |
 | `ladderDefaults{}` | map ladderId -> exerciseId | Starting rung for each ladder. |
+| `equipmentSubstitutions` (v1.1) | `{ dumbbells: {exerciseId: substituteId}, bike: {exerciseId: substituteId} }` | Bodyweight replacements used when an equipment switch is off (§12). |
+| `equipmentRules` (v1.1) | object | `applyOrder[]`, `progression` exclusions, `honesty`, `safety[]` for equipment-off mode (§12). |
 | `focusEngine` | object | Credit weights, targets, per-session caps, tie-break order, `flexPools{group: id[]}`, the step-by-step `algorithm[]`, and worked `examples[]` that work as test fixtures. |
 | `progression` | object | Weight model and rounding, log inputs, exposure classification, global INCREASE/HOLD/DECREASE rules, per-exercise rules, bodyweight rules, reactive deload, return after a break, cap rule, `expectedTimeline` (formula, params, sample tables). |
 | `safety` | object | Screening text, pain rule, breathing cue. |
@@ -231,7 +233,7 @@ Direct sets per week: chest 9, back 9, shoulders 6, arms 6, legs 9, core 6.
 
 ## 5. Exercise library and weight model
 
-The library has 56 exercises: 45 strength and core (all `estSetSec <= 40`), 8 mobility, and 4 bike. Full cues and safety notes are in the JSON. Summary:
+The library has 56 exercises: 45 strength and core (all `estSetSec <= 40`), 8 mobility, and 4 bike. v1.1 adds 18 bodyweight exercises for equipment-off mode (§12), for 74 in total. Full cues and safety notes are in the JSON. Summary:
 
 | id | Primary (secondary) | Type / range | Load (x W) | Easier -> Harder |
 |---|---|---|---|---|
@@ -459,3 +461,111 @@ Other parameter sets are also stored:
 - Vollaard NBJ et al. (2017) MSSE 49:1147.
 - Weakley JJS et al. (2017) J Strength Cond Res 31:1879.
 - WHO (2020) Guidelines on physical activity and sedentary behaviour.
+
+---
+
+## 12. Equipment off: travel / bodyweight mode (schema v1.1)
+
+Decisions 19-21 add two Settings switches, **Dumbbells** and **Exercise bike**, both on by default. The mat is always assumed; a towel on carpet works. With a switch off, the program keeps its structure and swaps exercises.
+
+### 12.1 How it is applied (`equipmentRules.applyOrder`)
+
+1. **Allocate the week exactly as normal, using the original ids.** The schedule, templates, focus engine and flex picks don't change. Every substitute keeps the **primary group** of the exercise it replaces, so focus weighting and the health floor (back, legs and core never below maintenance) carry over unchanged.
+2. **Swap dumbbell exercises.** With dumbbells off, each resolved id found in `equipmentSubstitutions.dumbbells` is replaced. Ladders resolve first, so a user on the `db_dead_bug` rung does `dead_bug`.
+3. **Respect the ladder.** If the substitute belongs to a ladder, use the higher of the substitute's rung and the user's current rung. Rungs that need disabled equipment are skipped when moving up or down.
+4. **De-duplicate within a session.** If the substitute is already in the session, use its `harderId`, else its `easierId`, else keep it. (No duplicates occur with the current pools.)
+5. **Equipment-dependent `easierId` / `harderId`** are re-pointed:
+   - `pike_pushup.easierId` becomes null.
+   - `dead_bug.harderId` becomes `hollow_hold`.
+   - `bw_squat.harderId` becomes `bw_squat_tempo`.
+6. **Swap bike segments.** With the bike off, segment ids in `bike_intervals` and `recovery` are swapped through `equipmentSubstitutions.bike`. Durations and labels stay the same, so the totals do too. The week-5 sprint unlock and the lighter-week switch to Zone 2 are unchanged.
+
+### 12.2 Dumbbell substitution map
+
+| Dumbbell exercise(s) | Bodyweight substitute | Notes |
+|---|---|---|
+| floor press, floor fly | `pushup` (ladder) | Progresses through the push-up ladder. |
+| paused floor press | `pushup_tempo` (ladder) | |
+| close-grip floor press | `pushup_close_grip` | |
+| bent-over row, paused row, tripod row | **`towel_row_iso`** (new) | 3 x 8-10 s maximal pulls against a towel around the feet. |
+| pullover | **`prone_elbow_pull`** (new) | Face-down W pull-down. |
+| reverse fly | **`reverse_snow_angel`** (new) | The posture slot alternates with prone Y-T-W. |
+| overhead, half-kneeling and Arnold presses | `pike_pushup` | |
+| lateral raise | **`doorway_lateral_iso`** (new) | Isometric. |
+| curl, slow curl, hammer curl | **`towel_curl`** (new) | Leg-resisted. |
+| overhead triceps ext, skull crusher | **`sphinx_pushup`** (new) | |
+| goblet squat | **`bw_squat_tempo`** (new ladder `squat_bw`) | Ladder continues to the 1.5-rep squat. |
+| split squat | **`bw_split_squat_1_5`** (new ladder `lunge_bw`) | |
+| reverse lunge | **`bw_reverse_lunge`** (new ladder `lunge_bw`) | |
+| RDL, single-leg RDL | **`bw_single_leg_rdl`** (new) | |
+| glute bridge | `glute_bridge_bw` (ladder `bridge`) | |
+| calf raise | **`single_leg_calf_raise`** (new) | |
+| weighted dead bug | `dead_bug` | |
+| suitcase march | `side_plank` | Both are anti-lateral-flexion core work. |
+
+All substitutes are bodyweight plus mat, have full cues and safety notes, and set `estSetSec <= 40`, so every session format and total is unchanged:
+- 9:45 / 4:55 for strength sessions.
+- 6:55 / 4:55 for lighter weeks.
+
+Some substitutes need a household item, listed in their optional `householdItems` field: a towel for the towel row and towel curl, a doorway or wall for the lateral isometric.
+
+**Honest limits** (`bodyweightLimitNote` on the exercise):
+- Back, side delts and biceps have the weakest bodyweight options. Isometric and manual-resistance work maintains them over days to a few weeks, but it isn't a long-term replacement for loaded rows, raises and curls.
+- Muscle is largely retained for about 3 weeks even without training, so a 4-day trip costs nothing.
+
+### 12.3 Bike replacement: low-impact cardio
+
+| Bike exercise | Replacement | Intensity |
+|---|---|---|
+| `bike_easy` | `march_in_place` | RPE 3 |
+| `bike_zone2` | `low_impact_flow` | RPE 4-5, conversational. Rotate every 30 s: high-knee march, step-back lunges, squat to calf raise, shadow boxing. |
+| `bike_hard_interval` | `skater_step` | RPE 7-8, one foot always on the floor |
+| `bike_sprint` | `fast_high_knees` | RPE 9, all-out 20 s, no jumping |
+
+Because only the exercise ids change, the time budgets are exactly those in §2.3:
+
+| Protocol | 10 min | 5 min |
+|---|---|---|
+| foundation | 570 s | 290 s |
+| rehit | 570 s | 290 s |
+| zone2 | 570 s | 270 s |
+| recovery (Zone 2 block becomes the low-impact flow) | 540 s | 270 s |
+
+- **Quiet and small-space.** Everything is quiet, needs about 2 x 2 m and involves no jumping.
+- **Optional jumping variants** (`jumpingVariantId`): `high_knees_run` and `skater_hop`. Show them only as an opt-in alternative, with the floor/neighbour warning.
+- **Lower intensity than the bike.** Bodyweight intervals reach a lower peak power than bike sprints, but heart rate still rises substantially; that is acceptable for travel.
+
+### 12.4 Progression and timeline (Decision 20, `equipmentRules.progression`)
+
+- **Logging.** Each session log records the equipment actually used. A strength session done with dumbbells off counts as **substituted**.
+- **Invisible to the weight engine.** Substituted sessions are ignored by the global weight engine:
+  - sessions-at-weight, the 4-session window, and the INCREASE/DECREASE, calibration and fast-track checks;
+  - offsets, the cap rule and the reactive-deload anchor trigger.
+  - They never change the weight.
+- **Timeline.** Expected-timeline "active weeks" count only weeks with at least 50% of strength sessions done *with* dumbbells, so a travel week is skipped rather than breaking the maths.
+- **Return to dumbbells, while bodyweight training continued:**
+
+| Time since the last dumbbell session | What happens |
+|---|---|
+| Under 7 days | Nothing changes. |
+| 7-27 days | Same weight; first session at RIR 3. |
+| 28+ days | Drop one increment. |
+
+  With no training at all, §6.6 applies.
+- **Bodyweight progression.** Substitutes progress with the bodyweight rules in §6.5. Isometric and manual-resistance exercises (`towel_row_iso`, `doorway_lateral_iso`, `towel_curl`) hold the target and push effort to the session's RIR.
+- **Unchanged.** Blocks, RIR targets, lighter weeks and the streak continue as normal.
+
+### 12.5 Safety (`equipmentRules.safety`)
+
+- Low-impact is the default. Jump only on a solid ground floor or with no neighbour below, in supportive shoes, never on hard tile, and never with knee, ankle or Achilles problems.
+- Clear about 2 x 2 m of floor, and use the mat or a towel on carpet. Don't train in socks on slippery floors.
+- Isometrics: build tension over 2 s and keep breathing. Never hold your breath, especially with high blood pressure.
+- Check the towel is intact before towel exercises. For the doorway isometric, push on the fixed frame, never the door.
+- All-out bodyweight intervals follow the same screening and week-5 unlock as bike sprints.
+
+### 12.6 Checks
+
+The verification script is kept outside the repo, in the scratchpad. It confirms:
+- Every dumbbell and bike exercise has a mapping, and every id resolves.
+- Every substitute is bodyweight-only, has the same primary group as the original, and fits the 40 s slot.
+- Every session for 3-7 days x 5/10 min x 9 focus settings x 4 blocks fits its budget with both switches off: 1,800 sessions, no duplicates, health floor held in 10-min mode.

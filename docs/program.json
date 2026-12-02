@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "meta": {
     "name": "Cadence Program",
     "author": "Physiotherapy / S&C consultant",
@@ -1161,13 +1161,23 @@
     "bridge": [
       "glute_bridge_bw",
       "single_leg_glute_bridge"
+    ],
+    "squat_bw": [
+      "bw_squat_tempo",
+      "bw_squat_1_5"
+    ],
+    "lunge_bw": [
+      "bw_reverse_lunge",
+      "bw_split_squat_1_5"
     ]
   },
   "ladderDefaults": {
     "pushup": "pushup",
     "anti_extension": "dead_bug",
     "plank": "plank",
-    "bridge": "glute_bridge_bw"
+    "bridge": "glute_bridge_bw",
+    "squat_bw": "bw_squat_tempo",
+    "lunge_bw": "bw_reverse_lunge"
   },
   "focusEngine": {
     "creditPrimary": 1,
@@ -4271,6 +4281,877 @@
       "easierId": null,
       "harderId": null,
       "estSetSec": 20
+    },
+    {
+      "id": "towel_row_iso",
+      "name": "Seated Towel Row (isometric)",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "arms"
+        ]
+      },
+      "pattern": "horizontal_pull",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "durationSec": {
+        "min": 30,
+        "max": 36
+      },
+      "secPerRep": null,
+      "tempo": "3 x (8-10 s max-effort hold + 2-3 s relax)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Sit tall, knees bent, towel looped around the middle of both feet",
+        "Pull elbows back toward your hips as hard as you can while your legs push the towel away: 3 pulls of 8-10 s",
+        "Squeeze shoulder blades together; relax 2-3 s between pulls"
+      ],
+      "safety": "Build tension over 2 s, never jerk. Keep breathing (no breath holding), important for anyone with high blood pressure. Check the towel is not frayed.",
+      "easierId": "prone_elbow_pull",
+      "harderId": null,
+      "estSetSec": 36,
+      "householdItems": [
+        "towel"
+      ],
+      "bodyweightLimitNote": "Self-resisted isometric: effort is set by how hard you pull. Good for maintaining back strength on short trips; not a replacement for loaded rows long term."
+    },
+    {
+      "id": "prone_elbow_pull",
+      "name": "Prone Lat Pull (W pull-down)",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "pattern": "vertical_pull",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 12
+      },
+      "secPerRep": 3,
+      "tempo": "1-2-2 (2 s squeeze in the W)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lie face down, forehead on a folded towel, arms reaching overhead just off the floor, thumbs up",
+        "Pull elbows down to your ribs into a W shape, squeeze shoulder blades down and together for 2 s",
+        "Reach long overhead again without touching the floor"
+      ],
+      "safety": "Low-load and back-friendly. Keep the neck long and the legs relaxed on the mat (no superman).",
+      "easierId": "prone_ytw",
+      "harderId": "towel_row_iso",
+      "estSetSec": 36
+    },
+    {
+      "id": "reverse_snow_angel",
+      "name": "Prone Reverse Snow Angel",
+      "groups": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "pattern": "rear_delt",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 10
+      },
+      "secPerRep": 4,
+      "tempo": "2 s up, 2 s down",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Lie face down, forehead on a towel, arms by your hips with palms down, hands hovering",
+        "Sweep both arms in a wide arc overhead, keeping them off the floor",
+        "Turn thumbs up as hands pass shoulder height; sweep back to the hips"
+      ],
+      "safety": "Stop the arc where you feel a pinch at the front of the shoulder. Legs stay relaxed on the mat.",
+      "easierId": "prone_ytw",
+      "harderId": null,
+      "estSetSec": 40
+    },
+    {
+      "id": "doorway_lateral_iso",
+      "name": "Doorway Lateral Raise (isometric)",
+      "groups": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": []
+      },
+      "pattern": "lateral_raise",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "durationSec": {
+        "min": 30,
+        "max": 36
+      },
+      "secPerRep": null,
+      "tempo": "3 x (8-10 s hold + 2-3 s relax)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Stand in a doorway, arms straight by your sides, backs of the hands against the frame",
+        "Push the backs of your hands outward into the frame as if doing a lateral raise: 3 pushes of 8-10 s",
+        "Shoulders down, no shrugging; relax 2-3 s between pushes"
+      ],
+      "safety": "Push against the fixed frame, never against the door itself. Build up over 2 s and keep breathing. No doorway: do one arm at a time against a wall.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 36,
+      "householdItems": [
+        "doorway or wall"
+      ],
+      "bodyweightLimitNote": "Side delts get little bodyweight stimulus; this isometric maintains them during travel."
+    },
+    {
+      "id": "towel_curl",
+      "name": "Leg-resisted Towel Curl",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": []
+      },
+      "pattern": "elbow_flexion",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 12
+      },
+      "secPerRep": 3,
+      "tempo": "1-0-2 (resist 2 s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Sit on the floor (or stand), towel under one foot, hold both ends with palms up",
+        "Curl the towel up while that leg pushes down to resist; elbows stay at your sides",
+        "Lower slowly while the leg keeps the tension; switch resisting leg each set"
+      ],
+      "safety": "The leg should allow a smooth full range; if the movement jerks, reduce the leg pressure. Keep breathing.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 36,
+      "householdItems": [
+        "towel"
+      ],
+      "bodyweightLimitNote": "Manual resistance is hard to quantify: aim for the target reps at the session RIR by feel. Biceps also get indirect work from the towel row."
+    },
+    {
+      "id": "sphinx_pushup",
+      "name": "Sphinx Push-up",
+      "groups": {
+        "primary": [
+          "arms"
+        ],
+        "secondary": [
+          "chest",
+          "core"
+        ]
+      },
+      "pattern": "elbow_extension",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 5,
+        "max": 12
+      },
+      "secPerRep": 3,
+      "tempo": "1-0-2 (1s up, 2s down)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Start in a forearm plank, hands flat, elbows under the shoulders",
+        "Press through the palms to straighten the elbows until you are in a high plank",
+        "Lower back down to the forearms with control; body stays straight"
+      ],
+      "safety": "Do it on the knees until you can do 5 clean reps. Elbow pain: switch to the Close-grip Push-up.",
+      "easierId": "pushup_close_grip",
+      "harderId": null,
+      "estSetSec": 36
+    },
+    {
+      "id": "bw_squat_tempo",
+      "name": "Tempo Squat (3 s down, pause)",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "squat",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 10
+      },
+      "secPerRep": 4,
+      "tempo": "1-1-3 (3 s down, 1 s pause)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": "squat_bw",
+      "cues": [
+        "Feet shoulder-width, arms forward or hands clasped at the chest",
+        "Count three seconds down, pause one second at the bottom without relaxing",
+        "Drive up hard, squeeze glutes at the top"
+      ],
+      "safety": "Depth only as low as you can keep heels down and back neutral.",
+      "easierId": "bw_squat",
+      "harderId": "bw_squat_1_5",
+      "estSetSec": 40
+    },
+    {
+      "id": "bw_squat_1_5",
+      "name": "1.5-rep Squat",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "squat",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": false,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 10
+      },
+      "secPerRep": 4,
+      "tempo": "down, halfway up, down, all the way up = 1 rep",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": "squat_bw",
+      "cues": [
+        "Squat to the bottom",
+        "Rise halfway, sink back to the bottom",
+        "Stand fully: that is one rep"
+      ],
+      "safety": "Keep the knees tracking over the toes; slow down if the knees complain.",
+      "easierId": "bw_squat_tempo",
+      "harderId": "bw_split_squat_1_5",
+      "estSetSec": 40
+    },
+    {
+      "id": "bw_reverse_lunge",
+      "name": "Bodyweight Reverse Lunge",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "lunge",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "1-0-2, alternate legs",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": "lunge_bw",
+      "cues": [
+        "Step back, drop the back knee toward the mat",
+        "Front shin stays fairly vertical, torso tall",
+        "Push through the front heel to return; alternate legs"
+      ],
+      "safety": "Quiet and knee-friendly. Hold a wall or chair for balance if needed.",
+      "easierId": "bw_squat",
+      "harderId": "bw_split_squat_1_5",
+      "estSetSec": 39
+    },
+    {
+      "id": "bw_split_squat_1_5",
+      "name": "1.5-rep Split Squat",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "lunge",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 8
+      },
+      "secPerRep": 2.3,
+      "tempo": "down, halfway up, down, up = 1 rep",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": "lunge_bw",
+      "cues": [
+        "Long split stance, back knee toward the mat",
+        "Down, halfway up, back down, then all the way up = one rep",
+        "All reps on one leg, then switch"
+      ],
+      "safety": "Folded towel under the back knee. Balance: one fingertip on a wall.",
+      "easierId": "bw_reverse_lunge",
+      "harderId": null,
+      "estSetSec": 40
+    },
+    {
+      "id": "bw_single_leg_rdl",
+      "name": "Bodyweight Single-leg RDL",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "back",
+          "core"
+        ]
+      },
+      "pattern": "hinge",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 6,
+        "max": 9
+      },
+      "secPerRep": 2,
+      "tempo": "3 s down, 1 s up",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Stand on one leg, soft knee, arms hanging or reaching forward",
+        "Hinge forward as the free leg reaches back, hips square, flat back",
+        "Stand by driving the standing heel down and squeezing the glute"
+      ],
+      "safety": "Touch a wall with one hand for balance. Never round the lower back to reach lower.",
+      "easierId": "glute_bridge_bw",
+      "harderId": null,
+      "estSetSec": 39
+    },
+    {
+      "id": "single_leg_calf_raise",
+      "name": "Single-leg Calf Raise",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "calf",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "reps",
+      "perSide": true,
+      "roles": [
+        "main"
+      ],
+      "reps": {
+        "min": 8,
+        "max": 12
+      },
+      "secPerRep": 1.5,
+      "tempo": "1-1-2 (1 s pause at the top)",
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Stand on one foot, fingertips on a wall for balance",
+        "Rise as high as possible onto the ball of the foot, pause 1 s",
+        "Lower all the way down slowly"
+      ],
+      "safety": "On the floor (no step edge needed). Stop if you feel Achilles pain.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 39
+    },
+    {
+      "id": "march_in_place",
+      "name": "March in Place",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": []
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "cardio"
+      ],
+      "durationSec": {
+        "min": 30,
+        "max": 300
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Easy marching on the spot, RPE 3/10",
+        "Swing the arms naturally",
+        "Land softly, stay relaxed"
+      ],
+      "safety": "Silent and joint-friendly; use for warm-ups, recovery and cool-downs.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 300,
+      "lowImpact": true
+    },
+    {
+      "id": "low_impact_flow",
+      "name": "Low-impact Cardio Flow",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "cardio"
+      ],
+      "durationSec": {
+        "min": 60,
+        "max": 480
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Rotate every 30 s: high-knee march, alternating step-back lunges, squat to calf raise, shadow boxing",
+        "Conversational pace, RPE 4-5/10: you can speak in full sentences",
+        "Keep moving continuously; no jumping"
+      ],
+      "safety": "Quiet, no jumping, about 2 x 2 m of floor. Shadow boxing: soft elbows, never snap the arm straight.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 480,
+      "lowImpact": true
+    },
+    {
+      "id": "skater_step",
+      "name": "Skater Step",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "cardio"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 30
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Big step to the side, trail leg sweeps behind, opposite arm swings across",
+        "Alternate sides quickly, RPE 7-8/10",
+        "Stay low and keep a foot on the floor at all times"
+      ],
+      "safety": "Clear the space first; non-slip surface (mat or carpet). Stop if dizzy or chest discomfort.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 30,
+      "jumpingVariantId": "skater_hop",
+      "lowImpact": true
+    },
+    {
+      "id": "fast_high_knees",
+      "name": "Fast High-knee March (all-out)",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "cardio"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 20
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Drive knees to hip height as fast as you can, one foot always on the floor",
+        "Pump the arms hard, RPE 9/10 for 20 s",
+        "Keep breathing, do not hold your breath"
+      ],
+      "safety": "Same screening and Foundation-block lock as bike sprints. Not for anyone with heart disease, uncontrolled blood pressure or chest pain on exertion.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 20,
+      "jumpingVariantId": "high_knees_run",
+      "lowImpact": true
+    },
+    {
+      "id": "high_knees_run",
+      "name": "High-knee Run (jumping option)",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "cardio"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 30
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Run on the spot driving knees high, land on the balls of the feet",
+        "All-out pace for the interval",
+        "Land softly and quietly"
+      ],
+      "safety": "OPTIONAL. Only on a solid ground floor or with no neighbour below, in supportive shoes, not on a hard tiled floor. Skip with knee, ankle or Achilles problems.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 30,
+      "lowImpact": false
+    },
+    {
+      "id": "skater_hop",
+      "name": "Skater Hop (jumping option)",
+      "groups": {
+        "primary": [
+          "legs"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "pattern": "cardio",
+      "equipment": [
+        "bodyweight",
+        "mat"
+      ],
+      "type": "time",
+      "perSide": false,
+      "roles": [
+        "cardio"
+      ],
+      "durationSec": {
+        "min": 20,
+        "max": 30
+      },
+      "secPerRep": null,
+      "tempo": null,
+      "usesWeight": false,
+      "loadMode": "none",
+      "weightMultiplier": null,
+      "anchor": false,
+      "flexEligible": false,
+      "failureSafe": true,
+      "ladder": null,
+      "cues": [
+        "Hop sideways from one foot to the other",
+        "Land softly with a bent knee, stick each landing briefly",
+        "Opposite arm swings across"
+      ],
+      "safety": "OPTIONAL. Same floor and neighbour rules as the high-knee run. Skip with ankle or knee problems.",
+      "easierId": null,
+      "harderId": null,
+      "estSetSec": 30,
+      "lowImpact": false
     }
-  ]
+  ],
+  "equipmentSubstitutions": {
+    "dumbbells": {
+      "db_floor_press": "pushup",
+      "db_floor_press_paused": "pushup_tempo",
+      "db_floor_fly": "pushup",
+      "db_close_grip_floor_press": "pushup_close_grip",
+      "db_bent_over_row": "towel_row_iso",
+      "db_bent_over_row_paused": "towel_row_iso",
+      "db_tripod_row": "towel_row_iso",
+      "db_pullover": "prone_elbow_pull",
+      "db_reverse_fly": "reverse_snow_angel",
+      "db_overhead_press": "pike_pushup",
+      "db_half_kneeling_press": "pike_pushup",
+      "db_arnold_press": "pike_pushup",
+      "db_lateral_raise": "doorway_lateral_iso",
+      "db_curl": "towel_curl",
+      "db_curl_slow": "towel_curl",
+      "db_hammer_curl": "towel_curl",
+      "db_overhead_triceps_ext": "sphinx_pushup",
+      "db_floor_skull_crusher": "sphinx_pushup",
+      "db_goblet_squat": "bw_squat_tempo",
+      "db_split_squat": "bw_split_squat_1_5",
+      "db_reverse_lunge": "bw_reverse_lunge",
+      "db_rdl": "bw_single_leg_rdl",
+      "db_single_leg_rdl": "bw_single_leg_rdl",
+      "db_glute_bridge": "glute_bridge_bw",
+      "db_calf_raise": "single_leg_calf_raise",
+      "db_dead_bug": "dead_bug",
+      "db_suitcase_march": "side_plank"
+    },
+    "bike": {
+      "bike_easy": "march_in_place",
+      "bike_zone2": "low_impact_flow",
+      "bike_hard_interval": "skater_step",
+      "bike_sprint": "fast_high_knees"
+    }
+  },
+  "equipmentRules": {
+    "settings": "settings.equipment = { dumbbells: boolean, bike: boolean } (default both true). The mat is always assumed (towel or carpet works).",
+    "applyOrder": [
+      "1. Allocate the week exactly as with full equipment (same schedule, templates, focus engine, health floor, flex picks, using ORIGINAL exercise ids). Focus weighting and the health floor are therefore unchanged: every substitute keeps the primary group of the exercise it replaces.",
+      "2. If dumbbells are off: replace every resolved exercise id that is a key of equipmentSubstitutions.dumbbells with its value. Resolve ladders first (\"ladder:anti_extension\" -> user rung -> e.g. db_dead_bug -> dead_bug).",
+      "3. Ladder rule: if the substitute belongs to a ladder, use the HIGHER of (the substitute's rung, the user's current rung in that ladder), so a user already on pushup_tempo is not sent back to pushup. Rungs that need disabled equipment are SKIPPED when moving up or down a ladder (anti_extension in bodyweight mode: dead_bug <-> hollow_hold); a user whose current rung is db_dead_bug does dead_bug.",
+      "4. De-duplicate within a session: if the substitute is already in the session, use its harderId (if bodyweight and not in the session), else its easierId, else keep it.",
+      "5. easierId/harderId that point to an exercise needing disabled equipment: if the exercise is in a ladder, take the next bodyweight rung in that direction; otherwise map through equipmentSubstitutions.dumbbells, and if that maps back to the same exercise treat it as null (progress with reps/tempo instead). Examples: pike_pushup.easierId (db_overhead_press) -> null; dead_bug.harderId (db_dead_bug) -> hollow_hold.",
+      "6. If the bike is off: replace segment exerciseIds in bike_intervals and recovery protocols via equipmentSubstitutions.bike. Segment durations and labels are unchanged, so totals are identical. The sprint lock (no sprints before week 5) and deload -> zone2 rules apply unchanged.",
+      "7. Session timing is unchanged: same sessionFormats, all substitutes have estSetSec <= 40."
+    ],
+    "progression": {
+      "logFlag": "Each session log records equipment: { dumbbells, bike } as performed. A strength session performed with dumbbells off is \"substituted\".",
+      "dumbbellEngine": "Substituted sessions are invisible to the global weight engine: they do not count toward sessionsAtCurrentWeight, the 4-session window, INCREASE/DECREASE/calibration/fast-track checks, per-exercise offsetSteps, the cap rule, or the reactive-deload anchor-miss trigger. They never change currentWeightKg.",
+      "timeline": "For the expected-timeline \"active week\" count, only weeks in which >= 50% of scheduled strength sessions were done WITH dumbbells count. A travel week neither advances nor breaks the timeline (it is simply skipped).",
+      "returnToDumbbells": "Gap measured since the last dumbbell session, while bodyweight training continued: < 7 days -> nothing; 7-27 days -> same weight, first dumbbell session at RIR 3; >= 28 days -> currentWeightKg - 1 increment. (If no training at all happened, the standard returnAfterBreak rules apply.)",
+      "bodyweight": "Substitutes progress with the existing bodyweight rules (ladders for reps, +5 s time targets for timed sets). Isometric and manual-resistance exercises (towel_row_iso, doorway_lateral_iso, towel_curl) have no ladder: hold the target and push effort to the session RIR.",
+      "blocksAndStreak": "Block/week counters, RIR targets, scheduled lighter weeks and the streak continue as normal."
+    },
+    "honesty": "Bodyweight substitutes maintain strength and muscle well over days to a few weeks (muscle is largely retained ~3 weeks even with no training). Back, side delts and biceps get the least effective substitutes; that is acceptable for travel, not as a permanent program.",
+    "safety": [
+      "Default to low-impact variants. Jumping variants (jumpingVariantId) are optional and only for a solid ground floor or no neighbour below, in supportive shoes, never on hard tile, never with knee/ankle/Achilles problems.",
+      "Hotel room: clear about 2 x 2 m, use the mat or a folded towel on carpet; avoid slippery floors in socks.",
+      "Isometrics: build tension over 2 s and keep breathing (no breath holding; important with high blood pressure).",
+      "Towel exercises: check the towel is intact. Doorway isometric: push on the fixed frame, never the door.",
+      "Bodyweight all-out intervals follow the same screening and week-5 unlock as bike sprints."
+    ]
+  }
 }
