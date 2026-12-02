@@ -6,7 +6,7 @@ import { formatKg } from '../engine/weights';
 import { Icon } from '../components/icons';
 import { Button, cx, IconButton, Ring, Stepper } from '../components/ui';
 import { prescription, repsLabel } from '../lib/format';
-import { IllustrationCard } from '../components/Illustration';
+import { IllustrationHero } from '../components/Illustration';
 import {
   exerciseFor, leadInRemainingMs, phasesOf, previousWorkIdx, stepAt, timerRemainingMs, weightFor, type PlayerState,
 } from './machine';
@@ -20,7 +20,10 @@ const ringSize = (vw: number, cap: number) => `min(${vw}vw, ${cap}px)`;
 
 function Cues({ cues, open, onToggle, safety, exercise }: { cues: string[]; open: boolean; onToggle: () => void; safety?: string; exercise?: { id: string; name: string } }) {
   return (
-    <div className="mt-4">
+    <div className="mt-4 flex min-h-0 flex-1 flex-col">
+      {/* The picture is the priority: always visible, filling the space left above the controls (never cropped),
+          above the collapsible text cues. If there is little room it keeps a usable minimum and the area scrolls. */}
+      {exercise && <IllustrationHero exerciseId={exercise.id} name={exercise.name} className="mb-4" />}
       <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-tap w-full items-center justify-between rounded-btn bg-surface-2 px-4 text-left text-headline">
         Form cues
         <Icon name="chevron-down" size={18} className={cx('text-label-2 transition-transform', open && 'rotate-180')} />
@@ -31,7 +34,6 @@ function Cues({ cues, open, onToggle, safety, exercise }: { cues: string[]; open
           {safety && <li className="ml-4 list-none text-subhead text-label-2">{safety}</li>}
         </ul>
       )}
-      {exercise && <IllustrationCard exerciseId={exercise.id} name={exercise.name} />}
     </div>
   );
 }
@@ -117,24 +119,24 @@ export function RepsView({ s, act, cuesOpen, toggleCues }: { s: PlayerState; act
   const doneSets = p.round;
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-2">
         {s.restsUp && <span className="mb-2 inline-flex h-7 items-center rounded-full bg-accent-soft px-2.5 text-footnote font-medium text-accent">Rest{'’'}s up</span>}
         <p className="text-footnote font-semibold uppercase text-label-2">Exercise {p.exIdx + 1} of {p.exCount}</p>
         <Title name={ex.name} />
         <p className="mt-2 flex items-center text-title-3 text-accent">Set {p.round + 1} of {p.rounds}<SetDots total={p.rounds} done={doneSets} /></p>
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-card bg-surface-2 py-4 text-center">
-            <div className="tnum text-display-l" style={{ fontSize: 'min(16vw, 4rem)' }}>{repsLabel(ex)}</div>
+          <div className="rounded-card bg-surface-2 py-[min(1rem,1.5dvh)] text-center">
+            <div className="tnum text-display-l" style={{ fontSize: 'min(16vw, 4rem, 8dvh)' }}>{repsLabel(ex)}</div>
             <div className="text-footnote text-label-2">{ex.perSide ? 'reps each side' : 'reps'}</div>
           </div>
           {ex.usesWeight && kg !== null ? (
-            <button type="button" onClick={act.openWeight} aria-label={`Today's weight, ${formatKg(kg)} kilograms. Tap to change.`} className="relative rounded-card bg-surface-2 py-4 text-center active:brightness-90">
-              <div className="tnum text-display-l" style={{ fontSize: 'min(16vw, 4rem)' }}>{formatKg(kg)}</div>
+            <button type="button" onClick={act.openWeight} aria-label={`Today's weight, ${formatKg(kg)} kilograms. Tap to change.`} className="relative rounded-card bg-surface-2 py-[min(1rem,1.5dvh)] text-center active:brightness-90">
+              <div className="tnum text-display-l" style={{ fontSize: 'min(16vw, 4rem, 8dvh)' }}>{formatKg(kg)}</div>
               <div className="text-footnote text-label-2">{ex.loadMode === 'single' ? 'kg, one dumbbell' : 'kg each'}</div>
               <Icon name="chevron-down" size={14} className="absolute right-2.5 top-2.5 text-label-3" />
             </button>
           ) : (
-            <div className="grid place-items-center rounded-card bg-surface-2 py-4 text-center">
+            <div className="grid place-items-center rounded-card bg-surface-2 py-[min(1rem,1.5dvh)] text-center">
               <div className="text-title-3">Bodyweight</div>
               <div className="text-footnote text-label-2">no dumbbells</div>
             </div>
@@ -184,7 +186,7 @@ export function TimedWorkView({ s, now, act, cuesOpen, toggleCues, onPause }: { 
   const label = !started ? (ex.perSide ? 'Each side' : 'Hold') : lead > 0 ? 'Get set' : ex.perSide ? `${info.label} of ${info.count}` : info.label;
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-2">
         <p className="text-footnote font-semibold uppercase text-label-2">Exercise {p.exIdx + 1} of {p.exCount}</p>
         <Title name={ex.name} />
         <p className="mt-2 flex items-center text-title-3 text-accent">Set {p.round + 1} of {p.rounds}<SetDots total={p.rounds} done={p.round} /></p>
@@ -222,7 +224,7 @@ export function AutoView({ s, now, act, cuesOpen, toggleCues }: { s: PlayerState
   const n = idxInRole.indexOf(st) + 1;
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-2">
         {s.restsUp && <span className="mb-2 inline-flex h-7 items-center rounded-full bg-accent-soft px-2.5 text-footnote font-medium text-accent">Rest{'’'}s up</span>}
         <p className="text-footnote font-semibold uppercase text-label-2">{roleLabel} {'·'} {n} of {idxInRole.length}</p>
         <Title name={st.label} />

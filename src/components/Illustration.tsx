@@ -37,3 +37,23 @@ export function IllustrationCard({ exerciseId, name, defaultOpen = false }: { ex
     </div>
   );
 }
+
+/**
+ * Workout-player hero: the illustration shown large and always visible (no tap to reveal).
+ * It flexes to fill the free space between the set details and the controls, so the whole
+ * picture is visible (object-contain, never cropped) without pushing the controls off-screen. The art has a white background,
+ * so it sits on a white rounded card even on the black player.
+ */
+export function IllustrationHero({ exerciseId, name, className }: { exerciseId: string; name: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const id = resolveIllustration(exerciseId);
+  if (!id || failed) return null;
+  return (
+    <div className={cx('flex min-h-[180px] flex-1 basis-0 items-center justify-center overflow-hidden rounded-2xl bg-white', className)} data-testid="illustration-hero">
+      <img
+        src={illustrationUrl(id)} alt={`${name} - start and end position`} width={640} height={640} decoding="async"
+        onError={() => setFailed(true)} className="block h-full max-h-[min(55dvh,calc(100vw-2rem))] w-full object-contain"
+      />
+    </div>
+  );
+}

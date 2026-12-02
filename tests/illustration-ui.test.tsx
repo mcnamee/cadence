@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { IllustrationCard, IllustrationThumb } from '../src/components/Illustration';
+import { IllustrationCard, IllustrationHero, IllustrationThumb } from '../src/components/Illustration';
 
 vi.mock('../src/data/illustrations.json', () => ({
   default: { ids: ['db_floor_press'], aliases: { db_floor_press_paused: 'db_floor_press' } },
@@ -38,5 +38,21 @@ describe('illustration components', () => {
     const { container } = render(<IllustrationCard exerciseId="db_floor_press" name="Floor Press" />);
     fireEvent.error(screen.getByRole('img'));
     expect(container).toBeEmptyDOMElement();
+  });
+  it('player hero shows the full image straight away (no tap needed), capped in height', () => {
+    render(<IllustrationHero exerciseId="db_floor_press_paused" name="Paused Floor Press" />);
+    expect(screen.queryByRole('button')).toBeNull();
+    const img = screen.getByRole('img', { name: 'Paused Floor Press - start and end position' });
+    expect(img).toHaveAttribute('width', '640');
+    expect(img).toHaveClass('object-contain', 'h-full', 'w-full');
+    expect(screen.getByTestId('illustration-hero')).toHaveClass('bg-white', 'rounded-2xl', 'flex-1');
+  });
+  it('player hero renders nothing when there is no illustration or it fails to load', () => {
+    const { container, unmount } = render(<IllustrationHero exerciseId="db_curl" name="Curl" />);
+    expect(container).toBeEmptyDOMElement();
+    unmount();
+    const r = render(<IllustrationHero exerciseId="db_floor_press" name="Floor Press" />);
+    fireEvent.error(screen.getByRole('img'));
+    expect(r.container).toBeEmptyDOMElement();
   });
 });
