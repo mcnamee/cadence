@@ -23,7 +23,8 @@ Priority: P1 = next, P2 = soon, P3 = later.
 - P3 Manual light/dark theme toggle
 - P3 Optional mobility sessions on rest days
 - P3 Start button fit on 320px-wide screens (iPhone SE 1st gen)
-- P3 Equipment profiles (e.g. travel mode: bodyweight only)
+- ~~P3 Equipment profiles~~ (shipped 2 Dec as Equipment settings)
+- P2 Illustrations for new bodyweight substitutes (towel row, towel curl, sphinx push-up, etc.) and hotel cardio moves
 
 ## From v1 design review (P2 polish - see DESIGN_REVIEW.md)
 - P2 Progress chart: sensible Y ticks incl. current weight, "Today" label, thicker "You" line + area fill
