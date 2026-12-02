@@ -32,7 +32,7 @@ async function completeWorkout(u: ReturnType<typeof userEvent.setup>) {
     const timed = screen.queryByRole('button', { name: /^Start \d+ s/ });
     if (doneSet) await u.click(doneSet);
     else if (skipRest) await u.click(skipRest);
-    else if (timed) { await u.click(timed); await u.click(await screen.findByRole('button', { name: 'Done early' }, { timeout: 5000 })); }
+    else if (timed) { await u.click(timed); vi.setSystemTime(new Date(Date.now() + 4000)); await u.click(await screen.findByRole('button', { name: 'Done early' }, { timeout: 5000 })); } // Date is frozen in these tests: skip the 3 s lead-in
     else if (skip) await u.click(skip);
     else await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
   }
@@ -381,7 +381,7 @@ describe('data: export, import, reset', () => {
     await u.click(screen.getByRole('button', { name: /Export backup/ }));
     await waitFor(() => expect(click).toHaveBeenCalled());
     const json = JSON.parse(await captured!.text());
-    expect(json).toMatchObject({ app: 'cadence', schemaVersion: 1 });
+    expect(json).toMatchObject({ app: 'cadence', schemaVersion: 2 });
     expect(json.history).toHaveLength(1);
     expect(await screen.findByText('Backup ready.')).toBeInTheDocument();
     expect(screen.getByText(/Last backup: today/)).toBeInTheDocument();
@@ -674,5 +674,129 @@ describe('design review fixes', () => {
     const block = css.match(/html, body \{[^}]*\}/)![0];
     expect(block).not.toMatch(/overscroll-behavior/);
     expect(block).toMatch(/background: rgb\(var\(--bg\)\)/);
+  });
+});
+
+describe('equipment settings', () => {
+  const quiet = { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true };
+  const setEquip = (equipment: { dumbbells: boolean; bike: boolean }) =>
+    seed({ ui: quiet, settings: { ...defaultData().settings, equipment } });
+
+  it('Settings has an Equipment section (both on by default) and toggles persist across a relaunch', async () => {
+    const u = user();
+    const first = render(<App />);
+    await u.click(tab('Settings'));
+    expect(screen.getByRole('switch', { name: 'Dumbbells' })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Exercise bike' })).toBeChecked();
+    expect(screen.getByText(/Travelling\? Turn off what you don't have and today's session adapts/)).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: /mat/i })).not.toBeInTheDocument();
+    await u.click(screen.getByRole('switch', { name: 'Dumbbells' }));
+    expect(stored().settings.equipment).toEqual({ dumbbells: false, bike: true });
+    first.unmount();
+    render(<App />);
+    expect(screen.getByTestId('equipment-chip')).toHaveTextContent('Bodyweight only');
+    await u.click(tab('Settings'));
+    expect(screen.getByRole('switch', { name: 'Dumbbells' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Exercise bike' })).toBeChecked();
+  });
+
+  it('Today shows the matching chip for each combination and no chip when all kit is on', () => {
+    setEquip({ dumbbells: true, bike: true });
+    const a = render(<App />);
+    expect(screen.queryByTestId('equipment-chip')).not.toBeInTheDocument();
+    a.unmount();
+    setEquip({ dumbbells: true, bike: false });
+    const b = render(<App />);
+    expect(screen.getByTestId('equipment-chip')).toHaveTextContent('No bike');
+    b.unmount();
+    setEquip({ dumbbells: false, bike: false });
+    render(<App />);
+    expect(screen.getByTestId('equipment-chip')).toHaveTextContent('Bodyweight only · No bike');
+  });
+
+  it('a bodyweight Today has no kg text and a bodyweight session in the overview', async () => {
+    const u = user();
+    setEquip({ dumbbells: false, bike: true });
+    render(<App />);
+    expect(screen.queryByText(/kg dumbbells/)).not.toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'See exercises ›' }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).queryByText(/\bkg\b/)).not.toBeInTheDocument();
+    expect(within(sheet).queryByText(/Today's weight/)).not.toBeInTheDocument();
+    expect(within(sheet).queryByText('Dumbbell Floor Press')).not.toBeInTheDocument();
+  });
+
+  it('"I\'m back - turn on" restores everything and Undo brings the travel setup back', async () => {
+    const u = user();
+    setEquip({ dumbbells: false, bike: false });
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: /I’m back - turn on/ }));
+    expect(screen.queryByTestId('equipment-chip')).not.toBeInTheDocument();
+    expect(stored().settings.equipment).toEqual({ dumbbells: true, bike: true });
+    expect(screen.getByText('10 kg dumbbells')).toBeInTheDocument();
+    await u.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(screen.getByTestId('equipment-chip')).toHaveTextContent('Bodyweight only · No bike');
+    expect(stored().settings.equipment).toEqual({ dumbbells: false, bike: false });
+  });
+
+  it('Program reflects the substitutions', async () => {
+    const u = user();
+    setEquip({ dumbbells: false, bike: true });
+    render(<App />);
+    await u.click(tab('Program'));
+    await u.click(screen.getByRole('button', { name: /Sunday, .*today/ }));
+    const d = await screen.findByRole('dialog');
+    expect(within(d).queryByText(/Dumbbell/)).not.toBeInTheDocument();
+    expect(within(d).queryByText(/\bkg\b/)).not.toBeInTheDocument();
+  });
+
+  it('turning kit off mid-workout does not change the active session; the next one adapts', async () => {
+    const u = user();
+    seed({ ui: quiet });
+    const first = render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Start' }));
+    await u.click(await screen.findByRole('button', { name: 'Start now' }));
+    while (!screen.queryByRole('button', { name: 'Done set' })) await u.click(await screen.findByRole('button', { name: 'Skip' }));
+    expect(screen.getByRole('heading', { name: 'Dumbbell Floor Press' })).toBeInTheDocument();
+    first.unmount();
+    // the user flips the switch (storage is the source of truth between launches)
+    const d = stored();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...d, settings: { ...d.settings, equipment: { dumbbells: false, bike: true } } }));
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(await screen.findByRole('heading', { name: 'Dumbbell Floor Press' })).toBeInTheDocument();
+    expect(screen.getByText('kg each')).toBeInTheDocument();
+  });
+
+  it('logs the equipment snapshot and keeps a bodyweight session out of readiness while still counting it', async () => {
+    const u = user();
+    setEquip({ dumbbells: false, bike: true });
+    render(<App />);
+    await completeWorkout(u);
+    await u.click(screen.getByRole('radio', { name: 'Too easy' }));
+    await u.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Done for today');
+    expect(stored().sessions[0].equipment).toEqual({ dumbbells: false, bike: true });
+    expect(screen.queryByText('Ready to move up')).not.toBeInTheDocument();
+    expect(stored().settings.currentWeightKg).toBe(10);
+    await u.click(tab('Progress'));
+    expect(screen.getByText('1 of 7 sessions')).toBeInTheDocument(); // still counted
+  }, 60000);
+
+  it('after 28+ days of bodyweight training, dumbbells back on suggests one increment down', () => {
+    const t = { dumbbells: false, bike: true };
+    seed({
+      ui: quiet,
+      sessions: [log('2026-10-20'), ...['2026-11-20', '2026-11-25', '2026-11-28'].map((d) => log(d, { equipment: t, exercises: [] }))],
+    });
+    render(<App />);
+    expect(screen.getByText('Let’s ease off')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Drop to 7.5 kg' })).toBeInTheDocument();
+  });
+  it('after 7-27 days it only eases the first session (no weight change)', () => {
+    const t = { dumbbells: false, bike: true };
+    seed({ ui: quiet, sessions: [log('2026-11-10'), ...['2026-11-20', '2026-11-28'].map((d) => log(d, { equipment: t, exercises: [] }))] });
+    render(<App />);
+    expect(screen.queryByText('Let’s ease off')).not.toBeInTheDocument();
   });
 });

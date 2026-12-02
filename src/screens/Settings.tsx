@@ -82,6 +82,13 @@ export function SettingsScreen() {
         </Group>
       </Section>
 
+      <Section header="Equipment" footer="Travelling? Turn off what you don't have and today's session adapts. Bodyweight sessions don't affect your dumbbell progress.">
+        <Group>
+          <Switch label="Dumbbells" checked={s.equipment.dumbbells} onChange={(v) => store.updateSettings({ equipment: { ...s.equipment, dumbbells: v } })} />
+          <Switch label="Exercise bike" checked={s.equipment.bike} onChange={(v) => store.updateSettings({ equipment: { ...s.equipment, bike: v } })} />
+        </Group>
+      </Section>
+
       <Section header="Dumbbells" footer={'Weight per dumbbell. Current weight goes up when you accept “Move up”. Max weight is your heaviest dumbbell setting: suggestions never go above it.'}>
         <Group>
           <Row label="Starting weight" className="!py-[6px]">

@@ -10,6 +10,7 @@ describe('defaults', () => {
     expect(defaultData().settings).toEqual({
       sessionLengthMin: 10, daysPerWeek: 7, focusAreas: ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'],
       startWeightKg: 10, currentWeightKg: 10, maxWeightKg: 24, incrementKg: 2.5, timerSounds: true,
+      equipment: { dumbbells: true, bike: true },
     });
   });
 });

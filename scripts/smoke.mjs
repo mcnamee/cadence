@@ -182,6 +182,15 @@ try {
   await page.getByRole('tab', { name: 'Settings' }).click();
   check('session length persists after reload', (await page.getByRole('radio', { name: '5 min' }).getAttribute('aria-checked')) === 'true');
   check('training days persist after reload', (await page.getByRole('radio', { name: '4', exact: true }).getAttribute('aria-checked')) === 'true');
+  await page.getByRole('switch', { name: 'Dumbbells' }).click();
+  await page.getByRole('switch', { name: 'Exercise bike' }).click();
+  await page.reload();
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  check('equipment switches persist after reload', !(await page.getByRole('switch', { name: 'Dumbbells' }).isChecked()) && !(await page.getByRole('switch', { name: 'Exercise bike' }).isChecked()));
+  await page.getByRole('tab', { name: 'Today' }).click();
+  check('Today shows the travel chip', await page.getByTestId('equipment-chip').isVisible());
+  await page.getByRole('button', { name: /I.m back - turn on/ }).click();
+  check('"I\'m back" clears the chip', !(await page.getByTestId('equipment-chip').isVisible().catch(() => false)));
   await page.getByRole('tab', { name: 'Today' }).click();
   check('completed session persists after reload', await page.getByText('Done for today').isVisible());
 

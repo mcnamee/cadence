@@ -342,12 +342,15 @@ export function ActionSheet({
 }
 
 // ---------------- Toast ----------------
-export function Toast({ text }: { text: string | null }) {
+export function Toast({ text, action }: { text: string | null; action?: { label: string; onPress: () => void } }) {
   const root = useContext(OverlayRoot);
   if (!text) return null;
   return createPortal(
     <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+52px)] z-[90] flex justify-center px-4">
-      <div role="status" className="anim-toast rounded-full bg-label px-4 py-2.5 text-subhead font-medium text-canvas shadow-float">{text}</div>
+      <div role="status" className="anim-toast pointer-events-auto flex items-center gap-3 rounded-full bg-label px-4 py-2.5 text-subhead font-medium text-canvas shadow-float">
+        {text}
+        {action && <button type="button" onClick={action.onPress} className="min-h-[28px] font-semibold underline">{action.label}</button>}
+      </div>
     </div>,
     root ?? document.body,
   );

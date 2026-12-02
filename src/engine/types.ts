@@ -16,7 +16,11 @@ export interface Settings {
   maxWeightKg: number | null;
   incrementKg: number;
   timerSounds: boolean;
+  /** What the user has with them right now (travel mode). The yoga mat is assumed. */
+  equipment: Equipment;
 }
+export interface Equipment { dumbbells: boolean; bike: boolean }
+export const ALL_EQUIPMENT: Equipment = { dumbbells: true, bike: true };
 
 // ---- program.json shape (only the parts the app reads) ----
 export interface RepRange { min: number; max: number }
@@ -105,4 +109,6 @@ export interface Program {
   };
   safety: { screening: string; painRule: string; breathing: string };
   exercises: Exercise[];
+  /** Physio-approved swaps when kit is unavailable: { dumbbells|bike: { exerciseId: substituteId } }. */
+  equipmentSubstitutions?: { dumbbells?: Record<string, string>; bike?: Record<string, string> };
 }

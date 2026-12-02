@@ -318,7 +318,7 @@ export function buildLog(s: PlayerState, rating: Rating | null, exerciseRatings:
     id: s.id, date: s.date, startedAt: s.startedAt, endedAt: end, durationSec: Math.round(elapsedMs(s, end) / 1000),
     templateId: sess.templateId, name: sess.name, kind: sess.kind, lengthMin: sess.lengthMin, week: sess.week, blockIndex: sess.blockIndex,
     isDeload: sess.isDeload, weightKg: sess.weightCtx.baseKg, weightOverridden: s.overrideKg !== null && s.overrideKg !== sess.weightCtx.baseKg,
-    completed: s.finished && !s.endedEarly, unitsDone: u.done, unitsTotal: u.total, unitLabel: u.label, bonus: s.bonus, rating, exercises,
+    completed: s.finished && !s.endedEarly, unitsDone: u.done, unitsTotal: u.total, unitLabel: u.label, bonus: s.bonus, rating, ...(sess.equipment ? { equipment: sess.equipment } : {}), exercises,
   };
 }
 

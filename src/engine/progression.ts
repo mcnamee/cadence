@@ -1,5 +1,6 @@
 import { diffDays } from './dates';
 import { countsAsSession, sortedLogs, type LoggedExercise, type SessionLog } from './log';
+import { ISOMETRIC_IDS, neighborFor } from './equipment';
 import { exerciseById } from './program';
 import type { ProgressState } from './session';
 import type { Rating, Settings } from './types';
@@ -7,8 +8,14 @@ import type { Rating, Settings } from './types';
 export type Exposure = 'top' | 'miss' | 'ok';
 
 /** Sessions that can feed progression: finished, strength, not a lighter week, at the prescribed weight. */
-export function isEligibleForProgression(s: SessionLog): boolean {
+/** Per-exercise rules (ladders, hold times) also run for bodyweight sessions done while travelling. */
+function isEligibleForExerciseRules(s: SessionLog): boolean {
   return s.kind === 'strength' && s.completed && !s.isDeload && !s.weightOverridden && !s.bonus;
+}
+
+export function isEligibleForProgression(s: SessionLog): boolean {
+  // Sessions done without dumbbells (bodyweight substitutes) never count toward dumbbell progression.
+  return s.kind === 'strength' && s.completed && !s.isDeload && !s.weightOverridden && !s.bonus && s.equipment?.dumbbells !== false;
 }
 
 export function classifyExposure(ex: LoggedExercise, sessionRating: Rating | null): Exposure | null {
@@ -124,18 +131,23 @@ function swapTo(next: ProgressState, ex: LoggedExercise, targetId: string | null
 export function applySessionToProgress(progress: ProgressState, log: SessionLog): { progress: ProgressState; changes: ProgressChange[] } {
   const next: ProgressState = JSON.parse(JSON.stringify(progress));
   const changes: ProgressChange[] = [];
-  if (!isEligibleForProgression(log)) return { progress: next, changes };
+  const eq = log.equipment ?? { dumbbells: true, bike: true };
+  const allKit = eq.dumbbells && eq.bike;
+  const nb = (id: string, dir: 'harder' | 'easier') => (allKit ? exerciseById[id][dir === 'harder' ? 'harderId' : 'easierId'] : neighborFor(id, dir, eq));
+  if (!isEligibleForExerciseRules(log)) return { progress: next, changes };
 
   for (const ex of log.exercises) {
     const exposure = classifyExposure(ex, log.rating);
     if (!exposure) continue;
+    if (log.equipment?.dumbbells === false && ex.usesWeight) continue;
+    if (ISOMETRIC_IDS.has(ex.exerciseId)) continue; // isometrics hold their target; effort follows the session RIR
     const def = exerciseById[ex.exerciseId];
     const c = (next.counters[ex.exerciseId] ??= { top: 0, miss: 0 });
     if (exposure === 'top') { c.top++; c.miss = 0; } else if (exposure === 'miss') { c.miss++; c.top = 0; } else { c.top = 0; c.miss = 0; }
 
     // Cap rule / at-max: 2 consecutive top exposures at the cap swap to the harder variation.
     if (ex.usesWeight && ex.capped) {
-      if (c.top >= 2 && swapTo(next, ex, def.harderId, 'up', changes)) continue;
+      if (c.top >= 2 && swapTo(next, ex, nb(ex.exerciseId, 'harder'), 'up', changes)) continue;
       continue;
     }
     if (ex.usesWeight) {
@@ -143,11 +155,11 @@ export function applySessionToProgress(progress: ProgressState, log: SessionLog)
       if (c.top >= 3) {
         const off = next.offsets[ex.exerciseId] ?? 0;
         if (off < 2) { next.offsets[ex.exerciseId] = off + 1; c.top = 0; changes.push({ exerciseId: ex.exerciseId, text: `${def.name}: a bit heavier next time` }); }
-        else swapTo(next, ex, def.harderId, 'up', changes);
+        else swapTo(next, ex, nb(ex.exerciseId, 'harder'), 'up', changes);
       } else if (c.miss >= 2) {
         const off = next.offsets[ex.exerciseId] ?? 0;
         if (off > -2) { next.offsets[ex.exerciseId] = off - 1; c.miss = 0; changes.push({ exerciseId: ex.exerciseId, text: `${def.name}: a bit lighter next time` }); }
-        else swapTo(next, ex, def.easierId, 'down', changes);
+        else swapTo(next, ex, nb(ex.exerciseId, 'easier'), 'down', changes);
       }
       continue;
     }
@@ -158,15 +170,15 @@ export function applySessionToProgress(progress: ProgressState, log: SessionLog)
       const cur = next.timeTargets[ex.exerciseId] ?? min;
       if (exposure === 'top') {
         if (cur < max) { next.timeTargets[ex.exerciseId] = Math.min(max, cur + 5); c.top = 0; }
-        else if (c.top >= 2) swapTo(next, ex, def.harderId, 'up', changes);
+        else if (c.top >= 2) swapTo(next, ex, nb(ex.exerciseId, 'harder'), 'up', changes);
       } else if (exposure === 'miss') {
         next.timeTargets[ex.exerciseId] = Math.max(min, cur - 5);
-        if (c.miss >= 2) swapTo(next, ex, def.easierId, 'down', changes);
+        if (c.miss >= 2) swapTo(next, ex, nb(ex.exerciseId, 'easier'), 'down', changes);
       }
     } else if (exposure === 'top' && c.top >= 2) {
-      swapTo(next, ex, def.harderId, 'up', changes);
+      swapTo(next, ex, nb(ex.exerciseId, 'harder'), 'up', changes);
     } else if (exposure === 'miss' && c.miss >= 2) {
-      swapTo(next, ex, def.easierId, 'down', changes);
+      swapTo(next, ex, nb(ex.exerciseId, 'easier'), 'down', changes);
     }
   }
   return { progress: next, changes };

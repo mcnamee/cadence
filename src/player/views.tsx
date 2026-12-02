@@ -219,7 +219,7 @@ export function AutoView({ s, now, act, cuesOpen, toggleCues }: { s: PlayerState
   const ex = exerciseById[st.exerciseId];
   const rem = timerRemainingMs(s, now) / 1000;
   const lastThree = rem <= 3 && rem > 0;
-  const roleLabel = st.role === 'warmup' ? 'Warm-up' : st.role === 'cooldown' ? 'Cool-down' : st.role === 'bike' ? 'Bike' : 'Mobility';
+  const roleLabel = st.role === 'warmup' ? 'Warm-up' : st.role === 'cooldown' ? 'Cool-down' : st.role === 'bike' ? (ex.equipment.includes('bike') ? 'Bike' : 'Cardio') : 'Mobility';
   const idxInRole = s.session.steps.filter((x) => x.type === 'timed');
   const n = idxInRole.indexOf(st) + 1;
   return (

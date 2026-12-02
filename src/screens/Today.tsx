@@ -254,6 +254,21 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
       )}
     >
       {cardsNode}
+      {(!settings.equipment.dumbbells || !settings.equipment.bike) && (
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-card bg-accent-soft py-1 pl-4 pr-1" data-testid="equipment-chip">
+          <span className="min-w-0 whitespace-nowrap text-footnote font-semibold text-accent">{[!settings.equipment.dumbbells && 'Bodyweight only', !settings.equipment.bike && 'No bike'].filter(Boolean).join(' \u00b7 ')}</span>
+          <Button
+            variant="plain" className="whitespace-nowrap !px-2 !text-subhead"
+            onClick={() => {
+              const before = settings.equipment;
+              store.updateSettings({ equipment: { dumbbells: true, bike: true } });
+              store.toast('Equipment back on.', { label: 'Undo', onPress: () => store.updateSettings({ equipment: before }) });
+            }}
+          >
+            I{'\u2019'}m back - turn on
+          </Button>
+        </div>
+      )}
       {hero}
       <Section header="This week">
         <Card>

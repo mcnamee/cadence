@@ -45,6 +45,8 @@ export interface SessionLog {
   /** Optional extra session (recovery on a rest day): never affects streak or rotation. */
   bonus: boolean;
   rating: Rating | null;
+  /** Equipment available when the session was generated. Absent on older logs = everything. */
+  equipment?: { dumbbells: boolean; bike: boolean };
   exercises: LoggedExercise[];
 }
 

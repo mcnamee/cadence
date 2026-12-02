@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { diffDays } from '../engine/dates';
-import { countsAsSession } from '../engine/log';
+import { countsAsSession, sortedLogs } from '../engine/log';
 import { evaluateWeight, lastCountedDate, returnAfterBreak, type WeightDecision } from '../engine/progression';
 import { blockForWeek, getTemplate, type BlockInfo } from '../engine/program';
 import { buildWeek, planToday, programWeek, projectDays, type PlannedDay, type TodayPlan, type WeekDay } from '../engine/schedule';
@@ -13,6 +13,8 @@ export interface Recommendation { kind: 'up' | 'down'; toKg: number; source: 'en
 
 export interface Derived {
   week: number;
+  /** Active weeks for the expected-timeline maths: weeks trained without dumbbells are skipped. */
+  timelineWeek: number;
   block: BlockInfo;
   plan: TodayPlan;
   session: GeneratedSession;
@@ -29,7 +31,14 @@ export function useDerived(): Derived {
   return useMemo(() => {
     const week = programWeek(sessions, settings.daysPerWeek, today);
     const plan = planToday(sessions, settings, today);
-    const session = generateSession(plan.templateId, { settings, progress, week });
+    const timelineWeek = programWeek(sessions, settings.daysPerWeek, today, { withDumbbellsOnly: true });
+    // Back on dumbbells after bodyweight training (PROGRAM_SPEC 12.4): 7-27 days away = same weight, easier first session; 28+ = one increment down.
+    const countedLogs = sortedLogs(sessions).filter(countsAsSession);
+    const lastAny = countedLogs[countedLogs.length - 1];
+    const lastDb = [...countedLogs].reverse().find((l) => l.kind === 'strength' && l.equipment?.dumbbells !== false);
+    let returnGap = 0;
+    if (settings.equipment.dumbbells && lastDb && lastAny && lastAny.startedAt > lastDb.startedAt) returnGap = diffDays(today, lastDb.date);
+    const session = generateSession(plan.templateId, { settings, progress, week, returnRir3: returnGap >= 7 && returnGap < 28 });
     const streak = computeStreak(sessions, settings.daysPerWeek, today);
     const decision = evaluateWeight(sessions, settings);
     const counted = sessions.filter(countsAsSession).length;
@@ -40,11 +49,15 @@ export function useDerived(): Derived {
       const br = last ? returnAfterBreak(diffDays(today, last), settings) : null;
       if (br) recommendation = { kind: 'down', toKg: br.toKg, source: 'break' };
     }
+    if (!recommendation && returnGap >= 28 && lastDb && (lastDb.weightKg ?? 0) <= settings.currentWeightKg) {
+      const to = Math.max(settings.incrementKg, Math.round((settings.currentWeightKg - settings.incrementKg) * 1000) / 1000);
+      if (to < settings.currentWeightKg) recommendation = { kind: 'down', toKg: to, source: 'break' };
+    }
     if (recommendation && ui.progressionDismissedAt === sessions.length) recommendation = null;
     const upcoming = projectDays(sessions, settings, today, today, 3);
     const upNext = upcoming.find((d) => d.key > today) ?? null;
     return {
-      week, block: blockForWeek(week), plan, session, streak, decision, recommendation, upNext, counted,
+      week, timelineWeek, block: blockForWeek(week), plan, session, streak, decision, recommendation, upNext, counted,
       thisWeek: buildWeek(sessions, settings, today, mondayOf(today)),
     };
   }, [settings, progress, sessions, today, ui.progressionDismissedAt]);

@@ -1,6 +1,7 @@
+import { dedupeInSession, substituteFor } from './equipment';
 import { allocateWeek, type WeekAllocation } from './focus';
 import { blockForWeek, exerciseById, getExercise, getTemplate, program, scheduleFor, type BlockInfo } from './program';
-import type { GroupId, Kind, Rating, Settings } from './types';
+import type { Equipment, GroupId, Kind, Rating, Settings } from './types';
 import { suggestedWeight } from './weights';
 
 /** Per-user progression state the generator reads (kept in storage as `progress`). */
@@ -72,10 +73,14 @@ export interface GeneratedSession {
   /** Headline dumbbell weight (the user's current weight) or null when no dumbbell work. */
   weightKg: number | null;
   hasSprint: boolean;
+  /** Equipment this session was generated for. */
+  equipment: Equipment;
   weightCtx: { baseKg: number; incrementKg: number; maxKg: number | null };
 }
 
 export const GET_READY_SEC = 5;
+
+export { substituteFor } from './equipment';
 
 export interface GenerateContext {
   settings: Settings;
@@ -83,6 +88,8 @@ export interface GenerateContext {
   week: number;
   /** Override for today's weight (does not touch settings). */
   weightOverrideKg?: number | null;
+  /** First dumbbell session after a stretch of bodyweight training: aim for 3 reps in reserve. */
+  returnRir3?: boolean;
 }
 
 const WORK_IDS = new Set(['bike_hard_interval', 'bike_sprint']);
@@ -133,9 +140,10 @@ export function generateSession(templateId: string, ctx: GenerateContext): Gener
   const bi = blockForWeek(ctx.week);
   const baseKg = ctx.weightOverrideKg ?? ctx.settings.currentWeightKg;
   const weightCtx = { baseKg, incrementKg: ctx.settings.incrementKg, maxKg: ctx.settings.maxWeightKg };
+  const equipment = ctx.settings.equipment ?? { dumbbells: true, bike: true };
   const base = {
     templateId, name: t.name, kind: t.kind, family: t.family, lengthMin: len, isDeload: bi.isDeload, week: bi.week,
-    blockIndex: bi.blockIndex, blockId: bi.block.id, blockName: bi.block.name, weekInBlock: bi.weekInBlock, rir: bi.rir, weightCtx,
+    blockIndex: bi.blockIndex, blockId: bi.block.id, blockName: bi.block.name, weekInBlock: bi.weekInBlock, rir: bi.rir, weightCtx, equipment,
   };
 
   if (t.kind === 'strength') {
@@ -144,12 +152,14 @@ export function generateSession(templateId: string, ctx: GenerateContext): Gener
     const alloc = allocation(ctx, bi).sessions.find((s) => s.templateId === templateId);
     if (!alloc) throw new Error(`Template ${templateId} is not part of the ${ctx.settings.daysPerWeek}-day schedule`);
     const rirBase = bi.isDeload ? program.phases.deloadRules.rir : bi.rir;
-    const exercises = alloc.slots.map((p) =>
-      plannedFrom(p.exerciseId, p.slotId, p.role, ctx, { ...bi, rir: rirBase }, fmt.rounds, baseKg),
+    // Apply order (PROGRAM_SPEC 12.1): allocate with the original ids, then substitute, then de-duplicate.
+    const subIds = dedupeInSession(alloc.slots.map((p) => substituteFor(p.exerciseId, equipment, ctx.progress.ladders)), equipment);
+    const exercises = alloc.slots.map((p, i) =>
+      plannedFrom(subIds[i], p.slotId, p.role, ctx, { ...bi, rir: ctx.returnRir3 ? Math.max(rirBase, 3) : rirBase }, fmt.rounds, baseKg),
     );
     const steps: Step[] = [{ type: 'getready', sec: GET_READY_SEC }];
     const warm = t.warmup![String(len)] ?? [];
-    for (const w of warm) steps.push({ type: 'timed', role: 'warmup', exerciseId: w.exerciseId, label: getExercise(w.exerciseId).name, note: w.note, sec: w.sec, work: false });
+    for (const w of warm) steps.push({ type: 'timed', role: 'warmup', exerciseId: substituteFor(w.exerciseId, equipment), label: getExercise(substituteFor(w.exerciseId, equipment)).name, note: w.note, sec: w.sec, work: false });
     for (let r = 0; r < fmt.rounds; r++) {
       exercises.forEach((_, i) => {
         steps.push({ type: 'work', ex: i, round: r });
@@ -168,9 +178,10 @@ export function generateSession(templateId: string, ctx: GenerateContext): Gener
   const segs = t.protocols![protocolId][String(len)];
   const steps: Step[] = [{ type: 'getready', sec: GET_READY_SEC }];
   for (const s of segs) {
-    const ex = exerciseById[s.exerciseId];
+    const sid = substituteFor(s.exerciseId, equipment);
+    const ex = exerciseById[sid];
     steps.push({
-      type: 'timed', role: ex.roles.includes('bike') ? 'bike' : 'mobility', exerciseId: s.exerciseId,
+      type: 'timed', role: ex.roles.includes('bike') || ex.roles.includes('cardio') || exerciseById[s.exerciseId].roles.includes('bike') ? 'bike' : 'mobility', exerciseId: sid,
       label: s.label ?? ex.name, sec: s.sec, work: WORK_IDS.has(s.exerciseId),
     });
   }

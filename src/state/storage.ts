@@ -6,7 +6,7 @@ import { GROUP_IDS, type DaysPerWeek, type GroupId, type Rating, type Settings }
 export const STORAGE_KEY = 'cadence.data';
 export const ACTIVE_KEY = 'cadence.active';
 /** Bump when the stored shape changes and add a step to MIGRATIONS. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface UiState {
   welcomeDismissed: boolean;
@@ -44,6 +44,7 @@ export function defaultSettings(): Settings {
     maxWeightKg: d.maxWeightKg ?? d.suggestedMaxWeightKg,
     incrementKg: d.incrementKg,
     timerSounds: true,
+    equipment: { dumbbells: true, bike: true },
   };
 }
 export const defaultData = (): AppData => ({
@@ -62,6 +63,11 @@ const RATINGS: Rating[] = ['too_easy', 'just_right', 'too_hard'];
 const rating = (v: unknown): Rating | null => (RATINGS.includes(v as Rating) ? (v as Rating) : null);
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+export function sanitizeEquipment(raw: unknown): { dumbbells: boolean; bike: boolean } {
+  const o = isObj(raw) ? raw : {};
+  return { dumbbells: bool(o.dumbbells, true), bike: bool(o.bike, true) };
+}
+
 export function sanitizeSettings(raw: unknown): Settings {
   const d = defaultSettings();
   if (!isObj(raw)) return d;
@@ -79,6 +85,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     maxWeightKg: raw.maxWeightKg === undefined ? d.maxWeightKg : max === null ? null : Math.max(1, Math.min(100, max)),
     incrementKg: increment,
     timerSounds: bool(raw.timerSounds, d.timerSounds),
+    equipment: sanitizeEquipment(raw.equipment),
   };
 }
 
@@ -131,6 +138,7 @@ export function sanitizeLog(raw: unknown): SessionLog | null {
     weightKg: numOrNull(raw.weightKg), weightOverridden: bool(raw.weightOverridden, false), completed: bool(raw.completed, false),
     unitsDone: num(raw.unitsDone, 0, 0), unitsTotal: num(raw.unitsTotal, 0, 0), unitLabel: str(raw.unitLabel, 'sets'), bonus: bool(raw.bonus, false),
     rating: rating(raw.rating),
+    ...(isObj(raw.equipment) ? { equipment: sanitizeEquipment(raw.equipment) } : {}),
     exercises: Array.isArray(raw.exercises) ? raw.exercises.map(sanitizeExercise).filter((e): e is LoggedExercise => e !== null) : [],
   };
 }
@@ -162,7 +170,10 @@ export function sanitizeData(raw: unknown): AppData {
 
 // ---------------- migrations ----------------
 /** MIGRATIONS[n] upgrades a payload from schema n to n + 1. Add one whenever SCHEMA_VERSION is bumped. */
-export const MIGRATIONS: Record<number, (d: Obj) => Obj> = {};
+export const MIGRATIONS: Record<number, (d: Obj) => Obj> = {
+  // v1 -> v2: equipment settings (both on) and per-session equipment snapshots (absent = everything available).
+  1: (d) => ({ ...d, schemaVersion: 2, settings: { ...(isObj(d.settings) ? d.settings : {}), equipment: { dumbbells: true, bike: true } } }),
+};
 
 export type MigrateResult = { ok: true; data: Obj } | { ok: false; reason: 'newer' | 'invalid' };
 export function migrate(raw: unknown, target = SCHEMA_VERSION, migrations = MIGRATIONS): MigrateResult {

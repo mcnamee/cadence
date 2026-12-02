@@ -27,7 +27,7 @@ export interface Store {
   saveSession: (log: SessionLog) => ProgressChange[];
   replaceAll: (data: AppData) => void;
   resetAll: () => void;
-  toast: (text: string) => void;
+  toast: (text: string, action?: { label: string; onPress: () => void }) => void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -65,7 +65,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [firstRun, setFirstRun] = useState(b.firstRun);
   const [active, setActiveState] = useState<PlayerState | null>(b.active);
   const [now, setNow] = useState(() => Date.now());
-  const [toastText, setToastText] = useState<string | null>(null);
+  const [toastText, setToastText] = useState<{ text: string; action?: { label: string; onPress: () => void } } | null>(null);
   const dirty = useRef(b.dirty);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -94,10 +94,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData(fn);
   }, []);
 
-  const toast = useCallback((text: string) => {
-    setToastText(text);
+  const toast = useCallback((text: string, action?: { label: string; onPress: () => void }) => {
+    setToastText({ text, action });
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToastText(null), 2500);
+    toastTimer.current = setTimeout(() => setToastText(null), action ? 6000 : 2500);
   }, []);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
@@ -153,7 +153,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <Toast text={toastText} />
+      <Toast text={toastText?.text ?? null} action={toastText?.action ? { label: toastText.action.label, onPress: () => { toastText.action!.onPress(); setToastText(null); } } : undefined} />
     </Ctx.Provider>
   );
 }

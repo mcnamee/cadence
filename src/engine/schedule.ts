@@ -24,8 +24,8 @@ export function countedOnDay(logs: SessionLog[], key: string): SessionLog | null
 }
 
 /** Program week (1-based): 1 + the number of earlier calendar weeks with at least 50% of sessions done. */
-export function programWeek(logs: SessionLog[], daysPerWeek: number, todayKey: string): number {
-  const counted = logs.filter(countsAsSession);
+export function programWeek(logs: SessionLog[], daysPerWeek: number, todayKey: string, opts: { withDumbbellsOnly?: boolean } = {}): number {
+  const counted = logs.filter((l) => countsAsSession(l) && (!opts.withDumbbellsOnly || l.equipment?.dumbbells !== false));
   if (!counted.length) return 1;
   const firstWeek = mondayOf(counted.reduce((m, l) => (l.date < m ? l.date : m), counted[0].date));
   const thisWeek = mondayOf(todayKey);

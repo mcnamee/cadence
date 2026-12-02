@@ -93,7 +93,7 @@ function WeightChart() {
     () => expectedTimeline({ startWeightKg: settings.startWeightKg, incrementKg: settings.incrementKg, daysPerWeek: settings.daysPerWeek, sessionLengthMin: settings.sessionLengthMin, maxWeightKg: settings.maxWeightKg }),
     [settings.startWeightKg, settings.incrementKg, settings.daysPerWeek, settings.sessionLengthMin, settings.maxWeightKg],
   );
-  const week = d.week;
+  const week = d.timelineWeek;
   const cur = settings.currentWeightKg;
   const N = Math.max(26, week + 4);
   const hasSessions = sessions.some(countsAsSession);
@@ -117,7 +117,8 @@ function WeightChart() {
   };
 
   // "You": last logged weight per program week, carried forward, ending at today.
-  const logs = sortedLogs(sessions).filter(countsAsSession);
+  // sessions done without dumbbells aren't part of the dumbbell weight story
+  const logs = sortedLogs(sessions).filter((l) => countsAsSession(l) && l.equipment?.dumbbells !== false);
   const byWeek = new Map<number, number>();
   logs.forEach((l) => { if (l.weightKg !== null) byWeek.set(l.week, l.weightKg); });
   const pts: Array<{ week: number; kg: number }> = [];
