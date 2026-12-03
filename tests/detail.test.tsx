@@ -108,7 +108,7 @@ describe('exercise detail sheet', () => {
     expect(within(d).queryByText(/\bkg\b/)).not.toBeInTheDocument();
   });
 
-  it('bike-off cardio day lists the low-impact segments, deduped, and each opens a detail (no image = no card)', async () => {
+  it('bike-off cardio day lists the low-impact segments, deduped, and each opens a detail with its picture', async () => {
     const u = user();
     seed({
       settings: { ...defaultData().settings, equipment: { dumbbells: true, bike: false } },
@@ -124,8 +124,7 @@ describe('exercise detail sheet', () => {
     await u.click(within(list).getByRole('button', { name: new RegExp(exerciseById.march_in_place.name) }));
     const d = await detail();
     for (const c of exerciseById.march_in_place.cues) expect(within(d).getByText(c)).toBeInTheDocument();
-    expect(within(d).queryByTestId('illustration-detail')).not.toBeInTheDocument();
-    expect(within(d).queryByRole('img')).not.toBeInTheDocument();
+    expect(within(d).getByRole('img', { name: /March in Place - start and end position/ })).toBeInTheDocument();
   });
 
   it('recovery day lists its mobility moves and a move opens its cues', async () => {
@@ -138,5 +137,18 @@ describe('exercise detail sheet', () => {
     await u.click(within(list).getByRole('button', { name: /Cat-Cow/ }));
     const d = await detail();
     for (const c of exerciseById.cat_cow.cues) expect(within(d).getByText(c)).toBeInTheDocument();
+  });
+
+  it('an exercise with no approved picture (child\'s pose) shows its cues and no image card', async () => {
+    const u = user();
+    seed({ sessions: [log('2026-11-28', { templateId: 'full_focus', exercises: [] })] });
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'See exercises ›' }));
+    const list = await screen.findByRole('dialog');
+    await u.click(within(list).getByRole('button', { name: /Child/ }));
+    const d = await detail();
+    for (const c of exerciseById.childs_pose.cues) expect(within(d).getByText(c)).toBeInTheDocument();
+    expect(within(d).queryByTestId('illustration-detail')).not.toBeInTheDocument();
+    expect(within(d).queryByRole('img')).not.toBeInTheDocument();
   });
 });
