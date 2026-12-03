@@ -71,7 +71,7 @@ function Title({ name }: { name: string }) {
   return <h1 className={cx('mt-1 font-bold leading-tight text-label', name.length > 26 ? 'text-title-1' : 'text-[2rem]')}>{name}</h1>;
 }
 
-function rirText(ex: PlannedExercise): string {
+export function rirText(ex: PlannedExercise): string {
   return ex.rir === 0 ? 'On your last set, go until form starts to slip.' : `Stop when you could do about ${ex.rir} more good rep${ex.rir === 1 ? '' : 's'}.`;
 }
 

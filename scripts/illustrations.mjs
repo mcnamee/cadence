@@ -21,6 +21,9 @@ export const ALIASES = {
   bike_zone2: 'bike',
   bike_hard_interval: 'bike',
   bike_sprint: 'bike',
+  bw_squat_tempo: 'bw_squat',
+  bw_squat_1_5: 'bw_squat',
+  fast_high_knees: 'march_in_place',
 };
 
 const approved = existsSync(join(srcDir, 'approved.json')) ? JSON.parse(readFileSync(join(srcDir, 'approved.json'), 'utf8')) : [];

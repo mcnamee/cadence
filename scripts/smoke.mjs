@@ -126,6 +126,16 @@ try {
   check('Start is above the tab bar', !!startBox && !!tabBox && startBox.y + startBox.height <= tabBox.y, JSON.stringify({ startBottom: startBox && startBox.y + startBox.height, tabTop: tabBox && tabBox.y }));
   await page.screenshot({ path: `${outDir}/01-today.png` });
 
+  // 1b. See exercises -> first row -> detail sheet with cues
+  await page.getByRole('button', { name: /See exercises/ }).click();
+  const sheet = page.getByRole('dialog').first();
+  await sheet.getByRole('button', { name: /Dumbbell Floor Press/ }).click();
+  await page.getByTestId('exercise-detail').waitFor();
+  check('exercise detail sheet shows the cues', await page.getByText('Form cues', { exact: true }).isVisible() && await page.getByText(/Lie on mat, knees bent/).isVisible());
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'detached' }).catch(() => {});
+
   // 2. Workout: Start -> Get ready -> work through everything
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await page.getByText('Get ready').waitFor();

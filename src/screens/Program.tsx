@@ -106,7 +106,7 @@ export function ProgramScreen({ openPlayer }: { openPlayer: () => void }) {
             ) : sheetSession ? (
               <>
                 <p className="text-subhead text-label-2">{sheetSession.kind === 'strength' ? 'Strength' : sheetSession.kind === 'bike' ? 'Cardio' : 'Recovery'} {'·'} {sheetSession.lengthMin} min {'·'} {sd.status === 'today' ? 'Today' : `Coming up ${WEEKDAYS_LONG[sd.weekday]}`}</p>
-                <div className="mt-3"><ExerciseList session={sheetSession} expandable={sheetSession.kind === 'strength'} /></div>
+                <div className="mt-3"><ExerciseList session={sheetSession} /></div>
                 {sd.status === 'today' && !d.plan.bonus && (
                   <Button className="mt-4" onClick={() => { const s = sheetSession; setSheet(null); begin(s, false); }}>
                     <Icon name="play" solid size={20} />Start

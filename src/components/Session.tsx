@@ -7,7 +7,9 @@ import type { WeekDay } from '../engine/schedule';
 import { WEEKDAYS_LONG } from '../engine/dates';
 import { prescription } from '../lib/format';
 import { Icon } from './icons';
-import { IllustrationCard, IllustrationThumb } from './Illustration';
+import { exerciseById } from '../engine/program';
+import { ExerciseDetailSheet, subjectForPlanned, type DetailSubject } from './ExerciseDetail';
+import { IllustrationThumb } from './Illustration';
 import { cx, Group } from './ui';
 
 export function WeekStrip({ days }: { days: WeekDay[] }) {
@@ -37,73 +39,89 @@ export function WeekStrip({ days }: { days: WeekDay[] }) {
   );
 }
 
-/** Exercise list for the overview sheet and day sheets. */
-export function ExerciseList({ session, overrideKg, expandable = true }: { session: GeneratedSession; overrideKg?: number | null; expandable?: boolean }) {
-  const [open, setOpen] = useState<number | null>(null);
+const ROW = 'row-sep flex min-h-[56px] w-full items-center gap-3 px-4 py-[8px] text-left active:bg-fill-2';
+
+interface TimedRow { exerciseId: string; label: string; count: number; totalSec: number; secEach: number; same: boolean }
+/** Cardio / recovery segments grouped by exercise (a bike interval repeated 4 times is one row). */
+function timedRows(session: GeneratedSession): TimedRow[] {
+  const rows: TimedRow[] = [];
+  for (const st of session.steps) {
+    if (st.type !== 'timed') continue;
+    const r = rows.find((x) => x.exerciseId === st.exerciseId);
+    if (r) { r.count++; r.totalSec += st.sec; r.same = r.same && r.secEach === st.sec; } else rows.push({ exerciseId: st.exerciseId, label: st.label, count: 1, totalSec: st.sec, secEach: st.sec, same: true });
+  }
+  return rows;
+}
+
+/** Exercise list for the overview sheet and day sheets. Every row opens the exercise detail sheet. */
+export function ExerciseList({ session, overrideKg }: { session: GeneratedSession; overrideKg?: number | null }) {
+  const [detail, setDetail] = useState<DetailSubject | null>(null);
   const base = overrideKg ?? session.weightCtx.baseKg;
 
-  if (session.kind !== 'strength') {
-    const rows = session.steps.filter((s) => s.type === 'timed');
-    return (
-      <Group>
-        {rows.map((s, i) => (
-          <div key={i} className="row-sep flex min-h-tap items-center justify-between gap-3 px-4 py-[11px]">
-            <span className="text-body">{s.type === 'timed' ? s.label : ''}</span>
-            <span className="tnum text-subhead text-label-2">{s.type === 'timed' ? formatClock(s.sec) : ''}</span>
-          </div>
-        ))}
-      </Group>
-    );
-  }
   return (
-    <Group>
-      {session.exercises.map((ex, i) => {
-        const kg = weightForExercise(ex, session.weightCtx, base).kg;
-        const isOpen = open === i;
-        return (
-          <div key={ex.exerciseId} className="row-sep" style={{ ['--sep-left' as string]: '16px' }}>
-            <button type="button" disabled={!expandable} aria-expanded={expandable ? isOpen : undefined} onClick={() => setOpen(isOpen ? null : i)} className="flex w-full items-start gap-3 px-4 py-[11px] text-left active:bg-fill-2">
-              <span className="tnum mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-fill-3 text-footnote font-semibold text-label-2">{i + 1}</span>
-              <IllustrationThumb exerciseId={ex.exerciseId} name={ex.name} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-medium">{ex.name}</span>
-                <span className="block text-subhead text-label-2">{prescription(ex, kg)}</span>
-              </span>
-              {expandable && <Icon name="chevron-down" size={16} className={cx('mt-1 text-label-3 transition-transform', isOpen && 'rotate-180')} />}
-            </button>
-            {isOpen && (
-              <ul className="space-y-1 px-4 pb-3 pl-[52px] text-subhead text-label-2">
-                {ex.cues.map((c) => <li key={c} className="list-disc ml-4">{c}</li>)}
-              </ul>
-            )}
-            {isOpen && (
-              <div className="px-4 pb-3"><IllustrationCard exerciseId={ex.exerciseId} name={ex.name} defaultOpen /></div>
-            )}
-          </div>
-        );
-      })}
-    </Group>
+    <>
+      <Group>
+        {session.kind !== 'strength'
+          ? timedRows(session).map((r) => {
+              const ex = exerciseById[r.exerciseId];
+              const dur = r.count > 1 ? (r.same ? `${r.count} \u00d7 ${formatClock(r.secEach)}` : `${formatClock(r.totalSec)} total`) : formatClock(r.totalSec);
+              const sub = r.label !== ex.name ? `${r.label} \u00b7 ${dur}` : dur;
+              return (
+                <button key={r.exerciseId} type="button" className={ROW} style={{ ['--sep-left' as string]: '16px' }} onClick={() => setDetail({ exerciseId: r.exerciseId, label: r.label, durationText: dur })}>
+                  <IllustrationThumb exerciseId={r.exerciseId} name={ex.name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-medium">{ex.name}</span>
+                    <span className="tnum block text-subhead text-label-2">{sub}</span>
+                  </span>
+                  <Icon name="chevron-right" size={16} className="shrink-0 text-label-3" />
+                </button>
+              );
+            })
+          : session.exercises.map((ex, i) => {
+              const kg = weightForExercise(ex, session.weightCtx, base).kg;
+              return (
+                <button key={ex.exerciseId} type="button" className={ROW} style={{ ['--sep-left' as string]: '16px' }} onClick={() => setDetail(subjectForPlanned(session, ex, overrideKg))}>
+                  <span className="tnum grid size-6 shrink-0 place-items-center rounded-full bg-fill-3 text-footnote font-semibold text-label-2">{i + 1}</span>
+                  <IllustrationThumb exerciseId={ex.exerciseId} name={ex.name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-medium">{ex.name}</span>
+                    <span className="block text-subhead text-label-2">{prescription(ex, kg)}</span>
+                  </span>
+                  <Icon name="chevron-right" size={16} className="shrink-0 text-label-3" />
+                </button>
+              );
+            })}
+      </Group>
+      <ExerciseDetailSheet subject={detail} equipment={session.equipment} onClose={() => setDetail(null)} />
+    </>
   );
 }
 
 export function SessionSummary({ log }: { log: SessionLog }) {
+  const [detail, setDetail] = useState<DetailSubject | null>(null);
   return (
     <div>
-      <p className="text-subhead text-label-2">{formatDuration(log.durationSec)} {'·'} {log.completed ? 'finished' : `${log.unitsDone} of ${log.unitsTotal} ${log.unitLabel}`}</p>
+      <p className="text-subhead text-label-2">{formatDuration(log.durationSec)} {'\u00b7'} {log.completed ? 'finished' : `${log.unitsDone} of ${log.unitsTotal} ${log.unitLabel}`}</p>
       {log.rating && <p className="mt-1 text-subhead text-label-2">Felt: {log.rating === 'too_easy' ? 'too easy' : log.rating === 'too_hard' ? 'too hard' : 'just right'}</p>}
       {log.exercises.length > 0 && (
         <Group className="mt-4">
-          {log.exercises.map((e) => (
-            <div key={e.exerciseId} className="row-sep px-4 py-[11px]">
-              <div className="text-body font-medium">{e.name}{e.weightKg !== null && e.usesWeight ? ` · ${formatKg(e.weightKg)} kg` : ''}</div>
-              <div className="tnum text-subhead text-label-2">
-                {e.sets.map((s) => (s.skipped ? 'skipped' : s.seconds !== undefined ? `${s.seconds} s` : `${s.reps} reps`)).join('  ·  ')}
-              </div>
-            </div>
-          ))}
+          {log.exercises.map((e) => {
+            const done = e.sets.map((s) => (s.skipped ? 'skipped' : s.seconds !== undefined ? `${s.seconds} s` : `${s.reps} reps`)).join('  \u00b7  ');
+            return (
+              <button key={e.exerciseId} type="button" className={ROW} style={{ ['--sep-left' as string]: '16px' }} onClick={() => setDetail({ exerciseId: e.exerciseId, kg: e.weightKg, note: `You did: ${done}${e.weightKg !== null && e.usesWeight ? ` at ${formatKg(e.weightKg)} kg` : ''}` })}>
+                <IllustrationThumb exerciseId={e.exerciseId} name={e.name} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-medium">{e.name}{e.weightKg !== null && e.usesWeight ? ` \u00b7 ${formatKg(e.weightKg)} kg` : ''}</span>
+                  <span className="tnum block text-subhead text-label-2">{done}</span>
+                </span>
+                <Icon name="chevron-right" size={16} className="shrink-0 text-label-3" />
+              </button>
+            );
+          })}
         </Group>
       )}
-      {log.weightOverridden && <p className="mt-3 text-footnote text-label-2">Done at a different weight for today only, so it isn{'’'}t used for weight progression.</p>}
+      {log.weightOverridden && <p className="mt-3 text-footnote text-label-2">Done at a different weight for today only, so it isn{'\u2019'}t used for weight progression.</p>}
+      <ExerciseDetailSheet subject={detail} equipment={log.equipment} onClose={() => setDetail(null)} />
     </div>
   );
 }

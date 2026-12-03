@@ -57,3 +57,18 @@ export function IllustrationHero({ exerciseId, name, className }: { exerciseId: 
     </div>
   );
 }
+
+/** Large illustration for the exercise detail sheet: white card, whole picture visible (object-contain). */
+export function IllustrationDetail({ exerciseId, name }: { exerciseId: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  const id = resolveIllustration(exerciseId);
+  if (!id || failed) return null;
+  return (
+    <div className="mx-auto flex aspect-square max-h-[48dvh] w-full items-center justify-center overflow-hidden rounded-2xl bg-white" data-testid="illustration-detail">
+      <img
+        src={illustrationUrl(id)} alt={`${name} - start and end position`} width={640} height={640} decoding="async"
+        onError={() => setFailed(true)} className="block size-full object-contain"
+      />
+    </div>
+  );
+}

@@ -203,15 +203,19 @@ export function Ring({ progress, size, stroke = 8, children, accent = true, labe
 // ---------------- Overlays ----------------
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
+const overlayStack: object[] = [];
 function useOverlay(open: boolean, onClose: () => void, ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return;
+    const token = {};
+    overlayStack.push(token);
     const trigger = document.activeElement as HTMLElement | null;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const el = ref.current;
     el?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     const onKey = (e: KeyboardEvent) => {
+      if (overlayStack[overlayStack.length - 1] !== token) return; // only the topmost overlay reacts
       if (e.key === 'Escape') { e.stopPropagation(); onClose(); return; }
       if (e.key === 'Tab' && el) {
         const items = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)];
@@ -224,6 +228,7 @@ function useOverlay(open: boolean, onClose: () => void, ref: React.RefObject<HTM
     };
     document.addEventListener('keydown', onKey);
     return () => {
+      overlayStack.splice(overlayStack.indexOf(token), 1);
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
       trigger?.focus?.();

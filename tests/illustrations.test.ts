@@ -41,3 +41,13 @@ describe('published illustrations', () => {
     for (const id of shipped.ids) expect(files).toContain(`${id}.webp`);
   });
 });
+
+describe('shared images for tempo and cardio variants', () => {
+  it('bw_squat_tempo and bw_squat_1_5 share the bodyweight squat; fast_high_knees waits for march_in_place', () => {
+    expect(resolveIllustration('bw_squat_tempo', shipped)).toBe('bw_squat');
+    expect(resolveIllustration('bw_squat_1_5', shipped)).toBe('bw_squat');
+    expect(shipped.aliases.fast_high_knees).toBe('march_in_place');
+    expect(resolveIllustration('fast_high_knees', shipped)).toBe(shipped.ids.includes('march_in_place') ? 'march_in_place' : null);
+    expect(resolveIllustration('fast_high_knees', { ...shipped, ids: [...shipped.ids, 'march_in_place'] })).toBe('march_in_place');
+  });
+});

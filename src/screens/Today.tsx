@@ -4,6 +4,7 @@ import { formatKg } from '../engine/weights';
 import { countsAsSession } from '../engine/log';
 import { Icon } from '../components/icons';
 import { ExerciseList, SessionSummary, WeekStrip } from '../components/Session';
+import { DayPreviewSheet } from '../components/DayPreview';
 import { RecommendationCard } from '../components/RecommendationCard';
 import { Screen, type Tab } from '../components/Screen';
 import { Button, Card, Chip, Section, Sheet } from '../components/ui';
@@ -46,6 +47,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
   const [summary, setSummary] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
   const [aboutSafety, setAboutSafety] = useState(false);
+  const [preview, setPreview] = useState<{ key: string; templateId: string } | null>(null);
   const [override, setOverrideKg] = useState<number | null>(null);
 
   const session: GeneratedSession = d.session;
@@ -177,7 +179,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
     const tt = templateTitle(upNext.templateId, settings.equipment);
     return (
       <Section header={doneLog ? (diffDays(upNext.key, today) === 1 ? 'Tomorrow' : 'Next') : 'Up next'}>
-        <button type="button" onClick={() => goto('program')} className="flex min-h-[56px] w-full items-center gap-3 rounded-card bg-surface px-4 text-left active:bg-fill-2">
+        <button type="button" onClick={() => setPreview(upNext)} className="flex min-h-[56px] w-full items-center gap-3 rounded-card bg-surface px-4 text-left active:bg-fill-2">
           <span className="w-10 text-body text-label-2">{WEEKDAYS_LONG[weekdayIndex(upNext.key)].slice(0, 3)}</span>
           <span className="flex-1 text-body">{tt.title} {'·'} {settings.sessionLengthMin} min</span>
           <Icon name="chevron-right" size={16} className="text-label-3" />
@@ -223,6 +225,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
         <p className="mt-1 text-body text-label-2">
           Recovery is part of the program.{next ? ` Next up: ${templateTitle(next.templateId, settings.equipment).title}, ${whenLabel(next.key, today)}.` : ''}
         </p>
+        {next && <Button variant="plain" className="mx-auto mt-1 flex" onClick={() => setPreview(next)}>See next session {'\u203a'}</Button>}
       </Card>
     );
   } else {
@@ -281,6 +284,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
         </Card>
       </Section>
       {upNextCard}
+      <DayPreviewSheet day={preview} onClose={() => setPreview(null)} />
 
       <Sheet open={overview} onClose={() => { setOverview(false); setOverrideKg(null); }} title={title} hideTitle large>
         <div className="pb-24">
@@ -291,8 +295,8 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
               <WeightSheetBody base={session.weightCtx.baseKg} today={override ?? session.weightCtx.baseKg} increment={settings.incrementKg} onChange={(kg) => setOverrideKg(kg === session.weightCtx.baseKg ? null : kg)} />
             </div>
           )}
-          <Section header={session.kind === 'strength' ? 'Exercises' : 'Plan'} footer="Tap an exercise to see form cues.">
-            <ExerciseList session={session} overrideKg={override} expandable={session.kind === 'strength'} />
+          <Section header={session.kind === 'strength' ? 'Exercises' : 'Plan'} footer="Tap an exercise for the picture and form cues.">
+            <ExerciseList session={session} overrideKg={override} />
           </Section>
           {session.kind === 'strength' && (
             <p className="px-1 pt-3 text-footnote text-label-2">
