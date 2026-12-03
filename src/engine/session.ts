@@ -141,8 +141,10 @@ export function generateSession(templateId: string, ctx: GenerateContext): Gener
   const baseKg = ctx.weightOverrideKg ?? ctx.settings.currentWeightKg;
   const weightCtx = { baseKg, incrementKg: ctx.settings.incrementKg, maxKg: ctx.settings.maxWeightKg };
   const equipment = ctx.settings.equipment ?? { dumbbells: true, bike: true };
+  // Without the bike, bike/recovery sessions use no-equipment cardio, so their names must not mention the bike.
+  const name = equipment.bike ? t.name : t.name.replace(/\bBike\b/g, 'Cardio').replace(/\bEasy Spin\b/g, 'Easy Cardio').replace(/\bspin\b/g, 'cardio');
   const base = {
-    templateId, name: t.name, kind: t.kind, family: t.family, lengthMin: len, isDeload: bi.isDeload, week: bi.week,
+    templateId, name, kind: t.kind, family: t.family, lengthMin: len, isDeload: bi.isDeload, week: bi.week,
     blockIndex: bi.blockIndex, blockId: bi.block.id, blockName: bi.block.name, weekInBlock: bi.weekInBlock, rir: bi.rir, weightCtx, equipment,
   };
 
@@ -182,7 +184,7 @@ export function generateSession(templateId: string, ctx: GenerateContext): Gener
     const ex = exerciseById[sid];
     steps.push({
       type: 'timed', role: ex.roles.includes('bike') || ex.roles.includes('cardio') || exerciseById[s.exerciseId].roles.includes('bike') ? 'bike' : 'mobility', exerciseId: sid,
-      label: s.label ?? ex.name, sec: s.sec, work: WORK_IDS.has(s.exerciseId),
+      label: sid !== s.exerciseId && s.label ? s.label.replace(/\bspin\b/gi, 'pace') : s.label ?? ex.name, sec: s.sec, work: WORK_IDS.has(s.exerciseId),
     });
   }
   return {

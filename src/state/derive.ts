@@ -63,10 +63,13 @@ export function useDerived(): Derived {
   }, [settings, progress, sessions, today, ui.progressionDismissedAt]);
 }
 
-export function templateTitle(templateId: string): { eyebrow: string; title: string } {
+/** Display titles for a session. Pass the current equipment so bike sessions are renamed when the bike is off. */
+export function templateTitle(templateId: string, equipment?: { bike: boolean }): { eyebrow: string; title: string } {
   const t = getTemplate(templateId);
-  const [head, tail] = t.name.split(' - ');
-  if (t.kind === 'recovery') return { eyebrow: 'Recovery', title: tail ?? t.name };
-  if (t.kind === 'bike') return { eyebrow: 'Cardio · Bike', title: t.name };
+  const noBike = equipment ? !equipment.bike : false;
+  const name = noBike ? t.name.replace(/\bBike\b/g, 'Cardio').replace(/\bEasy Spin\b/g, 'Easy Cardio') : t.name;
+  const [head, tail] = name.split(' - ');
+  if (t.kind === 'recovery') return { eyebrow: 'Recovery', title: tail ?? name };
+  if (t.kind === 'bike') return { eyebrow: noBike ? 'Cardio · No equipment' : 'Cardio · Bike', title: name };
   return { eyebrow: `Strength · ${head}`, title: tail ?? head };
 }

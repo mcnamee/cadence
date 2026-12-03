@@ -222,3 +222,26 @@ describe('returning to dumbbells', () => {
     expect(generateSession('upper_a', { ...base, returnRir3: true }).exercises.every((e) => e.rir >= 3)).toBe(true);
   });
 });
+
+describe('no bike: nothing the user sees mentions the bike (device bug, 3 Dec)', () => {
+  const noBike = { dumbbells: false, bike: false };
+  for (const id of ['bike_intervals', 'recovery']) {
+    for (const week of [1, 5, 9]) {
+      for (const len of [5, 10] as const) {
+        it(`${id}, week ${week}, ${len} min`, () => {
+          const s = generateSession(id, { settings: settings({ sessionLengthMin: len, equipment: noBike }), progress: emptyProgress(), week });
+          expect(s.name).not.toMatch(/\b(bike|spin)\b/i);
+          for (const st of s.steps) {
+            if (st.type !== 'timed') continue;
+            expect(exerciseById[st.exerciseId].equipment).not.toContain('bike');
+            expect(st.label).not.toMatch(/\b(bike|spin)\b/i);
+          }
+        });
+      }
+    }
+  }
+  it('keeps the bike names when the bike is available', () => {
+    const s = generateSession('bike_intervals', { settings: settings({ equipment: { dumbbells: true, bike: true } }), progress: emptyProgress(), week: 1 });
+    expect(s.name).toBe('Bike Intervals');
+  });
+});

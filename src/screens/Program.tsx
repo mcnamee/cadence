@@ -35,7 +35,7 @@ export function ProgramScreen({ openPlayer }: { openPlayer: () => void }) {
   const dayRow = (day: WeekDay, weekOffset: number) => {
     const isToday = day.status === 'today';
     const tappable = (day.scheduled || !!day.log) && day.status !== 'before';
-    const tt = day.templateId ? templateTitle(day.templateId).title : null;
+    const tt = day.templateId ? templateTitle(day.templateId, settings.equipment).title : null;
     const mins = day.log ? Math.round(day.log.durationSec / 60) || 1 : settings.sessionLengthMin;
     const inner = (
       <>
@@ -95,7 +95,7 @@ export function ProgramScreen({ openPlayer }: { openPlayer: () => void }) {
         </Group>
       </Section>
 
-      <Sheet open={!!sheet} onClose={() => setSheet(null)} title={sheetSession ? templateTitle(sheetSession.templateId).title : 'Day'} large={false}>
+      <Sheet open={!!sheet} onClose={() => setSheet(null)} title={sheetSession ? templateTitle(sheetSession.templateId, settings.equipment).title : 'Day'} large={false}>
         {sd && (
           <div className="pb-4">
             {sd.log ? (

@@ -16,6 +16,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 const stored = (): AppData => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+const isoDaysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const seed = (over: Partial<AppData> = {}) => localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...defaultData(), ...over }));
 const user = () => userEvent.setup();
 const tab = (name: string) => screen.getByRole('tab', { name });
@@ -681,6 +682,17 @@ describe('equipment settings', () => {
   const quiet = { ...defaultData().ui, welcomeDismissed: true, safetyDismissed: true };
   const setEquip = (equipment: { dumbbells: boolean; bike: boolean }) =>
     seed({ ui: quiet, settings: { ...defaultData().settings, equipment } });
+  it('with the bike off, no screen mentions the bike (Today summary, Program week, session names)', async () => {
+    // Yesterday was Lower A, so the rotation puts Bike Intervals on today.
+    seed({ ui: quiet, sessions: [log(isoDaysAgo(1), { templateId: 'lower_a', name: 'Lower A' })], settings: { ...defaultData().settings, equipment: { dumbbells: false, bike: false } } });
+    render(<App />);
+    expect(screen.getAllByText('Cardio Intervals').length).toBeGreaterThan(0);
+    expect(screen.getByText(/no-equipment cardio/)).toBeInTheDocument();
+    const noBike = (root: HTMLElement) => expect(root.textContent ?? '').not.toMatch(/\b(bike|spin)\b/i);
+    noBike(document.body);
+    fireEvent.click(screen.getByRole('tab', { name: /program/i }));
+    noBike(document.body);
+  });
 
   it('Settings has an Equipment section (both on by default) and toggles persist across a relaunch', async () => {
     const u = user();

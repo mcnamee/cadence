@@ -49,7 +49,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
   const [override, setOverrideKg] = useState<number | null>(null);
 
   const session: GeneratedSession = d.session;
-  const { eyebrow, title } = templateTitle(session.templateId);
+  const { eyebrow, title } = templateTitle(session.templateId, session.equipment);
   const resumable = active && active.date === today ? active : null;
   const doneLog = d.plan.doneToday;
 
@@ -78,7 +78,9 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
 
   const meta = session.kind === 'strength'
     ? `${session.lengthMin} min · ${session.exercises.length} exercises`
-    : `${session.lengthMin} min · ${session.kind === 'bike' ? 'on the bike' : 'mobility + easy spin'}`;
+    : `${session.lengthMin} min · ${session.kind === 'bike'
+      ? (session.equipment.bike ? 'on the bike' : 'no-equipment cardio')
+      : (session.equipment.bike ? 'mobility + easy spin' : 'mobility + easy cardio')}`;
 
   const cardsNode = visible.map((c) => {
     switch (c) {
@@ -172,7 +174,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
   const upNext = d.upNext;
   const upNextCard = upNext && (() => {
     const t = templateById[upNext.templateId];
-    const tt = templateTitle(upNext.templateId);
+    const tt = templateTitle(upNext.templateId, settings.equipment);
     return (
       <Section header={doneLog ? (diffDays(upNext.key, today) === 1 ? 'Tomorrow' : 'Next') : 'Up next'}>
         <button type="button" onClick={() => goto('program')} className="flex min-h-[56px] w-full items-center gap-3 rounded-card bg-surface px-4 text-left active:bg-fill-2">
@@ -189,7 +191,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
   if (resumable) {
     const u = unitsOf(resumable);
     const left = Math.max(1, Math.round(timeLeftSec(resumable, now) / 60));
-    const rt = templateTitle(resumable.session.templateId);
+    const rt = templateTitle(resumable.session.templateId, resumable.session.equipment ?? settings.equipment);
     hero = (
       <Card hero data-testid="hero">
         <p className="text-footnote font-semibold uppercase text-label-2">In progress</p>
@@ -219,7 +221,7 @@ export function TodayScreen({ goto, openPlayer }: { goto: (t: Tab) => void; open
         <Icon name="moon" size={48} className="mx-auto text-label-2" />
         <h2 className="mt-2 text-title-2">Rest day</h2>
         <p className="mt-1 text-body text-label-2">
-          Recovery is part of the program.{next ? ` Next up: ${templateTitle(next.templateId).title}, ${whenLabel(next.key, today)}.` : ''}
+          Recovery is part of the program.{next ? ` Next up: ${templateTitle(next.templateId, settings.equipment).title}, ${whenLabel(next.key, today)}.` : ''}
         </p>
       </Card>
     );
