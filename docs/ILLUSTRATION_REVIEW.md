@@ -129,3 +129,30 @@ Responses to the coordinator's observations:
 ## General prompt addition (recommended for all future batches)
 
 > "Anatomically correct hands with five fingers. Hands or feet that stay planted must be in exactly the same position in the START (black) and END (blue ghost) figures. The same limb performs the movement in both figures. Neck neutral in line with the spine unless the exercise requires otherwise. Choose the camera angle that makes the defining feature of this exercise visible (grip width, palm direction, hinge angle). The END ghost must OVERLAP the START figure on the same floor line; never shift or float the ghost to avoid overlap. For lying exercises, head, shoulders and any planted feet stay on the mat in both figures. Exactly two arms and two legs per figure."
+
+## Equipment-off substitutes (13 new images, solid-black panels or single poses)
+
+Reviewed against the cues in `program.json` v1.1. Per the coordinator's guidance, minor mismatches the text cues already cover are APPROVE WITH NOTE; no retries are requested.
+
+Responses to the coordinator's observations:
+- **Towel row and towel curl on a raised ledge:** ACCEPTED. Sitting on the edge of a hotel bed or chair works just as well, and the towel runs correctly to the feet. Both exercises' first cue now reads "on the floor or the edge of a bed or chair".
+- **`skater_step`:** CONFIRMED. It looks like a lateral step-lunge with a cross-body arm swing; the trail leg does not sweep behind. It is safe, low-impact and gives a similar heart-rate effect, so APPROVE WITH NOTE; the text cue carries the sweep.
+- **`low_impact_flow`:** the squat-to-calf-raise panel shows only the calf-raise half (on the toes, arms forward); there is no squat. The text cue carries it. APPROVE WITH NOTE.
+
+| Exercise | Verdict | Notes |
+|---|---|---|
+| `towel_row_iso` | APPROVE WITH NOTE | Seated on a bed edge, towel around the feet, elbows driving back with correct arrows, upright torso. Cue updated to allow the bed edge. |
+| `prone_elbow_pull` | APPROVE | Arms overhead to a W with elbows at the ribs, thumbs up, forehead on a towel, legs relaxed on the mat. |
+| `reverse_snow_angel` | APPROVE WITH NOTE | Arms sweep from the hips to overhead, lying flat on the mat. In the END pose the hands show two raised fingers (a V-sign) instead of thumbs up. Harmless; the cue says thumbs up. |
+| `doorway_lateral_iso` | APPROVE WITH NOTE | Standing in a doorway with outward arrows at the hands. The hands don't quite touch the frame (the doorway is drawn wider than the shoulders). The cue makes the contact clear; in a wide doorway, use one arm against the frame. |
+| `towel_curl` | APPROVE WITH NOTE | Seated, towel to the foot, curl from START to END with elbows at the sides. Which leg is resisting is ambiguous (the towel appears anchored under the planted foot). Not unsafe; the cue explains the leg pressing down. |
+| `sphinx_pushup` | APPROVE | Forearm plank to high plank, body straight, hands under the shoulders. |
+| `bw_reverse_lunge` | APPROVE WITH NOTE | Standing, then a reverse-lunge bottom with an upright torso and the back knee near the floor. The front foot appears slightly forward of where it started; the cue says to step back. |
+| `bw_split_squat_1_5` | APPROVE WITH NOTE | Bottom, halfway, bottom: the 1.5-rep sequence reads correctly. The back leg is hidden in the middle panel. |
+| `bw_single_leg_rdl` | APPROVE WITH NOTE | Hinge on one leg with the free leg reaching back. The torso is nearly horizontal and the free leg slightly above the hip line; the upper back is mildly rounded. The cue covers a flat back and square hips. |
+| `single_leg_calf_raise` | APPROVE WITH NOTE | Hand on the wall, heel clearly lifted in END. In the END panel the free foot looks close to the floor, so it could read as a two-leg raise. The cue says one foot. |
+| `march_in_place` (also used for `fast_high_knees`) | APPROVE | Alternating high knees with an opposite arm swing and one foot always grounded, so it suits the low-impact all-out version too. |
+| `low_impact_flow` | APPROVE WITH NOTE | 2x2 grid: high-knee march, step-back lunge, calf raise, shadow boxing. The squat part of squat-to-calf-raise is missing (see above). |
+| `skater_step` | APPROVE WITH NOTE | A lateral step with a cross-body arm swing, low-impact and safe. The trail-leg sweep is not shown; covered by the cue. |
+
+**Result:** 4 APPROVE, 9 APPROVE WITH NOTE, 0 REGENERATE. No retries needed.
