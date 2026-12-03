@@ -48,7 +48,10 @@ function timedRows(session: GeneratedSession): TimedRow[] {
   for (const st of session.steps) {
     if (st.type !== 'timed') continue;
     const r = rows.find((x) => x.exerciseId === st.exerciseId);
-    if (r) { r.count++; r.totalSec += st.sec; r.same = r.same && r.secEach === st.sec; } else rows.push({ exerciseId: st.exerciseId, label: st.label, count: 1, totalSec: st.sec, secEach: st.sec, same: true });
+    // Grouped rows keep a label only when every segment shares it (ignoring "1/4"-style counters);
+    // otherwise e.g. "Warm-up" + "Easy recovery" + "Cool-down" would show just the first one.
+    const label = st.label.replace(/\s*\d+\/\d+/, '').trim();
+    if (r) { r.count++; r.totalSec += st.sec; r.same = r.same && r.secEach === st.sec; if (r.label !== label) r.label = ''; } else rows.push({ exerciseId: st.exerciseId, label, count: 1, totalSec: st.sec, secEach: st.sec, same: true });
   }
   return rows;
 }
@@ -65,7 +68,7 @@ export function ExerciseList({ session, overrideKg }: { session: GeneratedSessio
           ? timedRows(session).map((r) => {
               const ex = exerciseById[r.exerciseId];
               const dur = r.count > 1 ? (r.same ? `${r.count} \u00d7 ${formatClock(r.secEach)}` : `${formatClock(r.totalSec)} total`) : formatClock(r.totalSec);
-              const sub = r.label !== ex.name ? `${r.label} \u00b7 ${dur}` : dur;
+              const sub = r.label && r.label !== ex.name ? `${r.label} \u00b7 ${dur}` : dur;
               return (
                 <button key={r.exerciseId} type="button" className={ROW} style={{ ['--sep-left' as string]: '16px' }} onClick={() => setDetail({ exerciseId: r.exerciseId, label: r.label, durationText: dur })}>
                   <IllustrationThumb exerciseId={r.exerciseId} name={ex.name} />
