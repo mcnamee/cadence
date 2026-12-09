@@ -40,6 +40,28 @@ describe('exercise detail sheet', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
+  it('alternatives are links: tap one to see its picture and cues, then go back', async () => {
+    const u = user();
+    seed();
+    render(<App />);
+    await u.click(screen.getByRole('button', { name: 'See exercises ›' }));
+    const list = await screen.findByRole('dialog');
+    await u.click(within(list).getByRole('button', { name: /Dumbbell Floor Press/ }));
+    let d = await detail();
+    const knee = exerciseById.pushup_knee;
+    await u.click(within(d).getByRole('button', { name: new RegExp(`Easier alternative: ${knee.name}`) }));
+    d = await detail();
+    expect(within(d).getByRole('heading', { name: knee.name, level: 2 })).toBeInTheDocument();
+    expect(within(d).getByText('Alternative')).toBeInTheDocument();
+    expect(within(d).getByRole('img', { name: `${knee.name} - start and end position` })).toBeInTheDocument();
+    for (const c of knee.cues) expect(within(d).getByText(c)).toBeInTheDocument();
+    expect(within(d).queryByText(/10 kg each/)).not.toBeInTheDocument(); // the session prescription is not shown for an alternative
+    await u.click(within(d).getByRole('button', { name: /Back to Dumbbell Floor Press/ }));
+    d = await detail();
+    expect(within(d).getByRole('heading', { name: exerciseById.db_floor_press.name, level: 2 })).toBeInTheDocument();
+    expect(within(d).getByText(/10 kg each/)).toBeInTheDocument();
+  });
+
   it('rows have a chevron and a 44pt tap target', async () => {
     const u = user();
     seed();

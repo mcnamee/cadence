@@ -5,6 +5,8 @@ import { weightForExercise, type GeneratedSession, type PlannedExercise } from '
 import type { Equipment } from '../engine/types';
 import { prescription } from '../lib/format';
 import { rirText } from '../player/views';
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from './icons';
 import { IllustrationDetail } from './Illustration';
 import { Group, Sheet } from './ui';
 
@@ -28,28 +30,62 @@ export function subjectForPlanned(session: GeneratedSession, ex: PlannedExercise
   return { exerciseId: ex.exerciseId, planned: ex, kg: weightForExercise(ex, session.weightCtx, overrideKg ?? session.weightCtx.baseKg).kg };
 }
 
-/** One reusable sheet explaining an exercise: picture, prescription, form cues, safety and alternatives. */
+/** One reusable sheet explaining an exercise: picture, prescription, form cues, safety and alternatives.
+ *  Alternatives are links: tapping one shows that exercise's explainer in the same sheet, with a Back button. */
 export function ExerciseDetailSheet({ subject, equipment = DEFAULT_EQ, onClose }: { subject: DetailSubject | null; equipment?: Equipment; onClose: () => void }) {
-  const ex = subject ? exerciseById[subject.exerciseId] : null;
+  // Alternatives the user has drilled into, newest last. Cleared whenever the sheet opens on a new subject.
+  const [trail, setTrail] = useState<string[]>([]);
+  useEffect(() => { setTrail([]); }, [subject]);
+  const topRef = useRef<HTMLDivElement>(null);
+  // Moving between an exercise and its alternatives starts the new explainer at the top.
+  useEffect(() => { topRef.current?.scrollIntoView?.({ block: 'start' }); }, [trail]);
+
+  const viewingId = trail.length ? trail[trail.length - 1] : subject?.exerciseId;
+  const ex = viewingId ? exerciseById[viewingId] : null;
+  const isAlt = trail.length > 0;
+  const backTo = isAlt ? exerciseById[trail.length > 1 ? trail[trail.length - 2] : subject!.exerciseId]?.name : null;
   const open = !!subject && !!ex;
   const easier = ex ? neighborFor(ex.id, 'easier', equipment) : null;
   const harder = ex ? neighborFor(ex.id, 'harder', equipment) : null;
-  const p = subject?.planned;
+  // The planned prescription only applies to the exercise in the session, not to an alternative being browsed.
+  const p = isAlt ? undefined : subject?.planned;
+  const altRow = (kind: 'Easier' | 'Harder', id: string) => (
+    <button
+      type="button" onClick={() => setTrail((t) => [...t, id])}
+      aria-label={`${kind} alternative: ${exerciseById[id].name}. Show how to do it.`}
+      className="row-sep flex min-h-tap w-full items-center justify-between gap-3 px-4 py-[11px] text-left active:bg-fill-2"
+    >
+      <span className="text-subhead text-label-2">{kind}</span>
+      <span className="flex min-w-0 items-center gap-1.5 text-body text-accent">
+        <span className="truncate">{exerciseById[id].name}</span>
+        <Icon name="chevron-right" size={16} className="shrink-0 text-label-3" />
+      </span>
+    </button>
+  );
   return (
     <Sheet open={open} onClose={onClose} title={ex?.name ?? 'Exercise'} hideTitle z="z-[65]">
       {subject && ex && (
-        <div className="pb-4" data-testid="exercise-detail">
+        <div className="pb-4" data-testid="exercise-detail" ref={topRef}>
+          {isAlt && (
+            <button type="button" onClick={() => setTrail((t) => t.slice(0, -1))} className="-ml-1 mb-2 flex min-h-tap items-center gap-1 text-body text-accent">
+              <Icon name="chevron-left" size={18} />Back to {backTo}
+            </button>
+          )}
+          {isAlt && <p className="text-footnote font-semibold uppercase text-label-2">Alternative</p>}
           <h2 className="text-title-1">{ex.name}</h2>
           <div className="mt-3"><IllustrationDetail exerciseId={ex.id} name={ex.name} /></div>
 
           <div className="mt-4 space-y-0.5" data-testid="exercise-prescription">
             {p && <p className="text-headline">{prescription(p, subject.kg ?? null)}</p>}
             {p && p.type === 'reps' && <p className="text-subhead text-label-2">{rirText(p)}</p>}
-            {!p && (subject.label || subject.durationText) && (
+            {!p && !isAlt && (subject.label || subject.durationText) && (
               <p className="text-headline">{[subject.label, subject.durationText].filter(Boolean).join(' · ')}</p>
             )}
-            {!p && !ex.usesWeight && ex.type === 'reps' && ex.reps && <p className="text-subhead text-label-2">{ex.reps.min}{'–'}{ex.reps.max} reps{ex.perSide ? ' each side' : ''} {'·'} Bodyweight</p>}
-            {subject.note && <p className="text-subhead text-label-2">{subject.note}</p>}
+            {!p && ex.type === 'reps' && ex.reps && (isAlt || !ex.usesWeight) && (
+              <p className="text-subhead text-label-2">{ex.reps.min}{'–'}{ex.reps.max} reps{ex.perSide ? ' each side' : ''} {'·'} {ex.usesWeight ? 'Dumbbells' : 'Bodyweight'}</p>
+            )}
+            {isAlt && <p className="text-subhead text-label-2">Swap it in for any set: same rest, same effort.</p>}
+            {!isAlt && subject.note && <p className="text-subhead text-label-2">{subject.note}</p>}
           </div>
 
           <h3 className="mt-5 text-footnote uppercase text-label-2">Form cues</h3>
@@ -68,8 +104,8 @@ export function ExerciseDetailSheet({ subject, equipment = DEFAULT_EQ, onClose }
             <>
               <h3 className="mt-5 text-footnote uppercase text-label-2">Alternatives</h3>
               <Group className="mt-1.5">
-                {easier && <div className="row-sep flex items-center justify-between gap-3 px-4 py-[11px]"><span className="text-subhead text-label-2">Easier</span><span className="text-body">{exerciseById[easier].name}</span></div>}
-                {harder && <div className="row-sep flex items-center justify-between gap-3 px-4 py-[11px]"><span className="text-subhead text-label-2">Harder</span><span className="text-body">{exerciseById[harder].name}</span></div>}
+                {easier && altRow('Easier', easier)}
+                {harder && altRow('Harder', harder)}
               </Group>
             </>
           )}
