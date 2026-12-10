@@ -25,7 +25,7 @@
 16. **App icon** - Must use the yellow/blue colours: lime "CDNC." on Blue background (matches the reference sheet's blue tile), full-bleed for maskable.
 
 ## User feedback round (real-device, 30 Nov)
-17. **App icon** - Replace CDNC. icon with the styled "C" mark from the brand sheet (see design/brand/c-mark-reference.png), Blue #0732D1 on Lime #E1FF00 background. Favicon uses the same mark. Supersedes Decision 16. CDNC. retired from the icon.
+17. **App icon** (superseded 10 Dec: lime C on white, user request) - Replace CDNC. icon with the styled "C" mark from the brand sheet (see design/brand/c-mark-reference.png), Blue #0732D1 on Lime #E1FF00 background. Favicon uses the same mark. Supersedes Decision 16. CDNC. retired from the icon.
 18. **Bugs from device recording** - wordmark renders blurred in Today nav bar; no native iOS rubber-band scroll bounce; paused overlay lets "Start now" bleed through and dims Resume. All P0 for next release.
 
 ## Equipment availability (user request, 2 Dec - travelling)
