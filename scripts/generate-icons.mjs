@@ -12,7 +12,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
 const pathD = (svg) => svg.match(/ d="([^"]+)"/)[1];
 
-const BLUE = '#0732D1';
 const LIME = '#E1FF00';
 const wordmark = read('src/assets/brand/cadence-wordmark.svg');
 const cMark = read('src/assets/brand/c-mark.svg');
